@@ -55,10 +55,10 @@ const arc = (g, x, y, r, up, lw) => { g.lineWidth = lw; g.strokeStyle = INK; g.b
 
 /* ---------- 자동차 네 대 ---------- */
 const CAR = {
-  sedan: { L: 2.12, W: 1.96, hood: 1.0, belt: 1.06, top: 1.6, cf: .72, rf: .02, rr: -.78, cr: -1.5, eye: [.6, .8, .27, .17], iris: '#7a5230', lid: 1, brow: .05, mw: .44, cheek: 0 },
-  suv: { L: 1.98, W: 2.02, hood: 1.24, belt: 1.32, top: 2.02, cf: .72, rf: .4, rr: -1.55, cr: -1.72, eye: [.6, .95, .24, .22], iris: '#2f8a52', lid: 0, brow: .1, mw: .38, cheek: 0 },
-  mini: { L: 1.55, W: 1.72, hood: 1.08, belt: 1.16, top: 1.84, cf: .72, rf: .22, rr: -.82, cr: -1.22, eye: [.45, .86, .29, .29], iris: '#2c78c4', lid: 0, brow: .03, mw: .23, cheek: 1 },
-  truck: { L: 1.95, W: 1.9, hood: 1.18, belt: 1.24, top: 2.22, cf: 1.6, rf: 1.02, rr: -1.62, cr: -1.7, eye: [.56, .88, .2, .26], iris: '#6a58b8', lid: 0, brow: .04, mw: .26, cheek: 1 }
+  sedan: { L: 2.12, W: 1.96, hood: 1.0, belt: 1.06, top: 1.6, cf: .72, rf: .02, rr: -.78, cr: -1.5, eye: [.56, .83, .25, .225], iris: '#b98246', lid: .3, brow: .05, mw: .44, cheek: 0 },
+  suv: { L: 1.98, W: 2.02, hood: 1.24, belt: 1.32, top: 2.02, cf: .72, rf: .4, rr: -1.55, cr: -1.72, eye: [.58, .97, .26, .26], iris: '#3f9f6a', lid: .16, brow: .1, mw: .38, cheek: 0 },
+  mini: { L: 1.55, W: 1.72, hood: 1.08, belt: 1.16, top: 1.84, cf: .72, rf: .22, rr: -.82, cr: -1.22, eye: [.43, .87, .275, .29], iris: '#3f8fd6', lid: .08, brow: .03, mw: .23, cheek: 1 },
+  truck: { L: 1.95, W: 1.9, hood: 1.18, belt: 1.24, top: 2.22, cf: 1.6, rf: 1.02, rr: -1.62, cr: -1.7, eye: [.52, .9, .235, .27], iris: '#8a74d6', lid: .2, brow: .04, mw: .26, cheek: 1 }
 };
 function makeCar(type) {
   const s = CAR[type], G = new THREE.Group(), { L, W } = s, b = .17, R = .4, wz = L - .88;
@@ -101,7 +101,7 @@ function makeCar(type) {
     wheels[(x > 0 ? 'L' : 'R') + (z > 0 ? 'F' : 'B')] = { g: w, tx, milk, x, z: z * wz };
   }
   // 얼굴
-  const [ex, ey, rx, ry] = s.eye, eyes = [-1, 1].map(k => { const t = paintTex(256, 256, drawEye, 'norm', k, s); blob(INK, k * ex, ey, L - .035, rx + .035, ry + .035, .085, G); const e = mesh(faceBall, new THREE.MeshStandardMaterial({ map: t, roughness: .18 }), k * ex, ey, L - .012, G); e.scale.set(rx, ry, .1); return { t, k }; });
+  const [ex, ey, rx, ry] = s.eye, eyes = [-1, 1].map(k => { const t = paintTex(256, 256, drawEye, 'norm', k, s); blob(deep, k * ex, ey, L - .045, rx + .04, ry + .04, .1, G); const e = mesh(faceBall, new THREE.MeshStandardMaterial({ map: t, roughness: .18 }), k * ex, ey, L - .012, G); e.scale.set(rx, ry, .125); return { t, k }; });
   const browM = mat('#241a17', .7), brows = [-1, 1].map(k => { const o = mesh(new THREE.CapsuleGeometry(.018 + s.brow * .32, rx * 1.25, 6, 12), browM, k * ex, ey + ry + .085, L + .02, G); o.rotation.z = Math.PI / 2; o.k = k; return o; });
   const mt = paintTex(512, 256, drawMouth, 'norm', s), mo = mesh(new THREE.PlaneGeometry(1.3, .65), decal(mt), 0, ey - .13, L + .006, G); mo.castShadow = false;
   const pt = paintTex(320, 88, (g, w, h2, n = '내 차') => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h2); g.strokeStyle = INK; g.lineWidth = 7; g.strokeRect(5, 5, w - 10, h2 - 10); g.fillStyle = INK; g.font = '52px ' + BLACKHAN; g.fillText(n, w / 2, h2 / 2 + 3, w - 36); });
@@ -110,19 +110,21 @@ function makeCar(type) {
   G.userData = {
     s, wheels, paint, plate: pt, mirror: V3(W / 2 + .2, s.belt + .1, s.cf - .1),
     color(c) { s.lidc = '#' + new THREE.Color(c).multiplyScalar(.62).getHexString(); if (mood) eyes.forEach(e => e.t.paint(mood, e.k, s, blink)); paint.color.set(c); deep.color.set(c).multiplyScalar(.45); browM.color.set(c === '#33373d' ? '#e9edf0' : '#241a17'); },
-    mood(m, bl = 0) { if (m === mood && bl === blink) return; if (m !== mood) { mt.paint(m, s); brows.forEach(o => { const t = m === 'scare' ? .38 : m === 'happy' ? -.12 : s.lid ? -.2 : type === 'suv' ? -.1 : .06; o.rotation.z = Math.PI / 2 - o.k * t; o.position.y = ey + ry + .085 + (m === 'scare' || m === 'happy' ? .05 : 0); }); } mood = m; blink = bl; eyes.forEach(e => e.t.paint(m, e.k, s, bl)); }
+    mood(m, bl = 0) { if (m === mood && bl === blink) return; if (m !== mood) { mt.paint(m, s); brows.forEach(o => { const t = m === 'scare' ? .38 : m === 'happy' ? -.12 : type === 'sedan' ? -.12 : type === 'suv' ? -.1 : .06; o.rotation.z = Math.PI / 2 - o.k * t; o.position.y = ey + ry + .085 + (m === 'scare' || m === 'happy' ? .05 : 0); }); } mood = m; blink = bl; eyes.forEach(e => e.t.paint(m, e.k, s, bl)); }
   };
   return G;
 }
 const tyre = (() => { const p = [[.2, -.13], [.33, -.14], [.385, -.11], [.4, -.05], [.4, .05], [.385, .11], [.33, .14], [.2, .13]].map(a => new THREE.Vector2(a[0], a[1])), g = new THREE.LatheGeometry(p, 36); g.rotateX(Math.PI / 2); return g; })();
 const MILK = mat('#fffaf0', .35);
 function drawEye(g, w, h, m, k, s, blink) {
-  if (!s) return; const G = g.createLinearGradient(0, 0, 0, h); G.addColorStop(0, '#ffffff'); G.addColorStop(1, '#fff0bd'); g.fillStyle = G; g.fillRect(0, 0, w, h);
-  const q = s.eye[2] / s.eye[3], X = r => r / q; // 가로로 넓은 눈에서도 눈동자는 동그랗게
-  if (m === 'happy' || m === 'pray' || blink) { g.save(); g.translate(w / 2, h / 2); g.scale(1 / Math.sqrt(q), Math.sqrt(q)); if (blink || m === 'pray') arc(g, 0, 8, 66, 0, 20); else arc(g, 0, -4, 66, 1, 21); g.restore(); return; }
-  const r = m === 'scare' ? 40 : 84, cx = w / 2 - k * 12, cy = h / 2 + (s.lid && m !== 'scare' ? 14 : 2), e = (x, y, a, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, X(a), a, 0, 0, 7); g.fill(); };
-  e(cx, cy, r, INK); e(cx, cy, r * .9, s.iris); e(cx, cy + r * .25, r * .6, s.iris + ''); e(cx, cy, r * .55, INK); e(cx + X(r * .36), cy - r * .4, r * .3, '#fff'); e(cx - X(r * .4), cy + r * .42, r * .14, '#fff');
-  if (s.lid && m !== 'scare') { g.fillStyle = s.lidc || '#5b4a45'; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, h * .4); g.quadraticCurveTo(w / 2, h * .24, 0, h * .4); g.fill(); g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.moveTo(0, h * .4); g.quadraticCurveTo(w / 2, h * .24, w, h * .4); g.stroke(); }
+  if (!s) return; const G = g.createLinearGradient(0, 0, 0, h); G.addColorStop(0, '#e9eef2'); G.addColorStop(.35, '#ffffff'); g.fillStyle = G; g.fillRect(0, 0, w, h);
+  const q = s.eye[2] / s.eye[3], sm = m === 'happy' || m === 'pray' || blink; g.save(); g.translate(w / 2, h / 2); g.scale(1 / q, 1);
+  if (sm) { if (m === 'happy' && !blink) arc(g, 0, -4, 66, 1, 21); else arc(g, 0, 8, 66, 0, 20); g.restore(); return; }
+  const r = m === 'scare' ? 36 : 70, cx = -k * 14, cy = m === 'scare' ? 0 : 12, dot = (x, y, a, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, a, 0, 7); g.fill(); };
+  dot(cx, cy, r, '#2a1d1a'); g.save(); g.beginPath(); g.arc(cx, cy, r * .9, 0, 7); g.clip(); // 눈동자 아래쪽에 고이는 빛
+  g.fillStyle = s.iris; g.beginPath(); g.arc(cx, cy, r * .9, 0, 7); g.arc(cx, cy - r * .42, r * .98, 0, 7, true); g.fill('evenodd'); g.fillStyle = '#2a1d1a'; g.beginPath(); g.arc(cx, cy - r * .42, r * .98, 0, 7); g.fill(); g.restore();
+  dot(cx + r * .34, cy - r * .36, r * .25, '#fff'); dot(cx - r * .34, cy + r * .1, r * .11, '#fff'); g.restore();
+  if (s.lid && m !== 'scare') { const y = h * s.lid; g.fillStyle = s.lidc || '#5b4a45'; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, y + 16); g.quadraticCurveTo(w / 2, y - 26, 0, y + 16); g.fill(); g.strokeStyle = '#2a1d1a'; g.lineWidth = 9; g.beginPath(); g.moveTo(0, y + 16); g.quadraticCurveTo(w / 2, y - 26, w, y + 16); g.stroke(); }
 }
 function drawMouth(g, w, h, m, s) {
   if (!s) return; const M = s.mw / .65 * (w / 2), cx = w / 2, y = 88;
@@ -214,10 +216,10 @@ function makeTable() {
   cyl('#f3ead9', .68, y + .02, .02, .27, .04, G); for (const [x, h, z, c] of [[.57, .15, .1, '#d9361f'], [.79, .15, .1, '#d9361f'], [.68, .15, -.1, '#d9361f'], [.68, .32, .03, '#f0a429']]) { blob(c, x, y + h, z, .115, .108, .115, G); cyl('#5b3a1c', x, y + h + .115, z, .01, .05, G); }
   const flames = []; for (const x of [-1.08, 1.08]) { cyl('#c79a2b', x, y + .02, .22, .08, .04, G); cyl('#fff', x, y + .2, .22, .04, .34, G); const f = blob(new THREE.MeshBasicMaterial({ color: '#ffb01f' }), x, y + .43, .22, .035, .075, .035, G); f.castShadow = false; flames.push(f); }
   // 돼지머리
-  const P = new THREE.Group(); P.position.set(0, y + .3, .06); G.add(P); const pk = mat('#f7a9ab', .6), pd = mat('#ee8a90', .6);
+  const P = new THREE.Group(); cyl('#f3ead9', 0, y + .02, .06, .4, .04, G); P.position.set(0, y + .34, .06); G.add(P); const pk = mat('#f7a9ab', .6), pd = mat('#ee8a90', .6);
   const t = paintTex(256, 256, (g, w, h, m) => { g.fillStyle = '#f7a9ab'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2666f88'; for (const k of [-1, 1]) { g.beginPath(); g.ellipse(128 + k * 66, 150, 18, 12, 0, 0, 7); g.fill(); } if (m) { arc(g, 78, 104, 19, 1, 9); arc(g, 178, 104, 19, 1, 9); } else { g.strokeStyle = INK; g.lineWidth = 9; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(128 + k * 34, 104); g.lineTo(128 + k * 66, 104); g.stroke(); } } g.strokeStyle = '#8c3a42'; g.lineWidth = 8; g.beginPath(); g.moveTo(80, 186); g.quadraticCurveTo(128, m ? 226 : 204, 176, 186); g.stroke(); });
   const hd = mesh(faceBall, new THREE.MeshStandardMaterial({ map: t, roughness: .6 }), 0, 0, 0, P); hd.scale.set(.38, .31, .34); const sn = mesh(new THREE.CylinderGeometry(.115, .13, .12, 26), pd, 0, -.03, .34, P); sn.rotation.x = Math.PI / 2; for (const k of [-1, 1]) { const n = blob('#8c3a42', k * .045, -.03, .402, .022, .032, .008, P); n.castShadow = false; const e = mesh(new THREE.ConeGeometry(.13, .24, 20), pk, k * .25, .27, .02, P); e.rotation.set(.35, 0, -k * .5); e.scale.z = .45; }
-  G.userData = { pig: P, face: t, mouth: V3(0, -.155, .36), flames }; return G;
+  G.userData = { pig: P, face: t, mouth: V3(0, -.21, .375), flames }; return G;
 }
 function makeGhost() {
   const G = new THREE.Group(), m = mat('#43306e', .6), p = [[0, .62], [.24, .58], [.42, .4], [.5, .1], [.52, -.2], [.56, -.45], [.46, -.5], [0, -.42]].map(a => new THREE.Vector2(...a)); mesh(new THREE.LatheGeometry(new THREE.SplineCurve(p).getPoints(30), 34), m, 0, 0, 0, G); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; blob(m, Math.sin(a) * .44, -.47, Math.cos(a) * .44, .15, .15, .15, G); }

@@ -1,6 +1,6 @@
 {
 const $ = i => document.getElementById(i), gl = $('gl'), panel = $('panel'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const TYPES = { sedan: '세단', suv: 'SUV', mini: '경차', truck: '전기밴' };
+const TYPES = { sedan: '세단', suv: 'SUV', mini: '경차', truck: '승합차' };
 const COLORS = [['#f4f4f1', '흰색'], ['#33373d', '검정'], ['#9aa4ad', '은색'], ['#d8342b', '빨강'], ['#2f6fd4', '파랑'], ['#f7bd20', '노랑'], ['#3fae6b', '초록']];
 const WISH = [
   { k: '문콕·수리비', g: '수리비', t: '수리비 폭탄 퇴치', f: 'AI 예상 수리비', d: '그래도 긁혔다면, 놀라기 전에 예상 수리비부터 확인하세요.' },
@@ -10,6 +10,7 @@ const WISH = [
   { k: '당황해서 얼음', g: '얼음', t: '당황 얼음 퇴치', f: '퀵버튼', d: '머리가 하얘지는 순간에는 버튼 하나면 됩니다.' },
   { k: '새는 기름값', g: '기름값', t: '새는 기름값 퇴치', f: '운행기록', d: '언제 얼마나 달렸는지, 운행기록에 다 남아 있습니다.' }];
 /* 운세: 좋은 말만. 문장, 간식, 자리, 노래를 따로 섞어서 결과마다 달라짐 */
+const SITE = 'https://fine-proto.github.io/FINE_Withdrawal/', QR = '1fd80be7f.1043c9c41.1748e085d.17416665d.175d96a5d.105250841.1fd55557f.c15900.fe30a731.19112776d.7fe05854.3a0d789d.187e445a8.e2defa0b.1cde2d0f2.1e2b3cacc.10d0cc5b1.11b873a6d.19c160df6.8967a7e.1351f26aa.1f0bdb401.17711949e.14affbe5e.16fd187f3.1d42d17.1fdaa5356.105d53b1c.17552b5f9.1751b7b99.175f6dc68.105238b94.1fcd987a2'; // 주소를 옮기면 둘 다 바꿔야 함
 const FORTUNE = [
   '마트 입구 바로 앞자리가 기다렸다는 듯 비어 있겠습니다.', '가는 길마다 초록불이 반겨 주는 한 해입니다.', '옆자리에 반가운 사람이 자주 타겠습니다.', '창문을 여는 날마다 바람이 딱 좋겠습니다.',
   '우연히 들어간 길에서 단골 맛집을 만나겠습니다.', '양보 한 번이 따뜻한 손 인사로 돌아오겠습니다.', '세차한 다음 날마다 하늘이 맑겠습니다.', '드라이브 중에 좋은 소식이 도착하겠습니다.',
@@ -20,7 +21,7 @@ const SNACK = ['호두과자', '소떡소떡', '알감자', '핫바', '통감자
 const any = a => Math.floor(Math.random() * a.length);
 function draw4() { let last = -1; try { last = +localStorage.getItem('gosa-fortune') } catch (e) { } let i; do i = any(FORTUNE); while (i === last); try { localStorage.setItem('gosa-fortune', i) } catch (e) { } return [i, any(SNACK), any(SPOT), any(SONG)]; }
 const init = () => ({ step: 0, type: 'mini', color: '#f7bd20', name: '', fed: false, bows: 0, held: 0, pour: [0, 0, 0, 0], fish: false, wish: -1, fort: null });
-let S = init(), muted = false, ac = null, charmBlob = null, running = false;
+let S = init(), guest = false, muted = false, ac = null, charmBlob = null, cardBlob = null, running = false;
 
 /* 소리 */
 function tone(f, d, v = .25, type = 'sine') { if (muted) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d) } catch (e) { } }
@@ -71,7 +72,8 @@ function buildCar() {
   if (carType !== S.type) { if (car) { scene.remove(car); car.traverse(o => { if (o.geometry && o.geometry !== ball && o.geometry !== rod && o.geometry !== box && o.geometry !== tyre && o.geometry !== faceBall) o.geometry.dispose(); }) } car = makeCar(S.type); carType = S.type; scene.add(car); }
   car.userData.color(S.color); car.userData.plate.paint(S.name || '내 차');
 }
-const attach = () => { table.userData.pig.add(env); env.position.copy(table.userData.mouth); env.rotation.set(-.1, 0, -.08); env.scale.setScalar(.46); };
+const BITE = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.42, 0, -.05));
+const attach = () => { table.userData.pig.add(env); env.position.copy(table.userData.mouth); env.quaternion.copy(BITE); env.scale.setScalar(.3625); };
 const ORDER = ['LF', 'LB', 'RB', 'RF'], WN = ['왼쪽 앞바퀴', '왼쪽 뒷바퀴', '오른쪽 뒷바퀴', '오른쪽 앞바퀴'];
 function milk(i, on) { const w = car.userData.wheels[ORDER[i]], g = S.pour[i]; w.milk.forEach((m, k) => { const u = ease(clamp(g * 11 - k * .55)); m.scale.set(.036 * u + .001, .098 * u + .001, .098 * u + .001); }); puds[i].position.set(w.x * (car.userData.s.W / 2 + .12), .012 + i * .001, w.z); puds[i].scale.set(.62 * g + .001, .8 * g + .001, 1); const f = g >= 1 ? 2 : on ? 1 : 0, q = Math.round(g * 6); if (w.f !== f || w.q !== q) { w.f = f; w.q = q; w.tx.paint(g, on); } }
 
@@ -101,12 +103,21 @@ function pick() {
   act = (dt, t) => { shot([0, 1.95, 7], [0, .92, 0]); hop = Math.max(0, hop - dt * 2.6); car.rotation.y = yaw + spin + sway(t); car.position.y = Math.sin(hop * Math.PI) * .28; };
 },
 function feed() {
-  const hold2 = [[-11, 68, 22], [11, 68, 22]]; mood = S.fed ? 'happy' : 'norm'; place(0, 5.15, Math.PI); man.userData.face(S.fed ? 'happy' : 'norm'); if (!S.fed) pose({ h: hold2 }); shot([3.3, 2.1, 7.1], [.05, .98, 4.05]);
+  const hold2 = [[-11, 68, 22], [11, 68, 22]]; mood = S.fed ? 'happy' : 'norm'; place(0, 5.15, Math.PI); man.userData.face(S.fed ? 'happy' : 'norm'); if (!S.fed) pose({ h: hold2 }); shot([4.4, 1.85, 5.75], [0, 1.0, 4.08]);
   const ok = () => { say('돼지가 흐뭇해합니다', '시작이 좋습니다.'); btn('이제 절할 차례', next); }; if (S.fed) { ok(); return; }
   say('돼지 입에 봉투를 물려 주세요', '정성껏 준비한 무사고 봉투입니다.'); const b = btn('봉투 물려 드리기', () => {
-    b.disabled = true; gl.onclick = null; walk([[0, 4.42]], Math.PI, () => {
-      const m = table.userData.pig.localToWorld(table.userData.mouth.clone()); m.z += .1; const q = local(m); pose({ lean: 1, h: [[q[0] - 9, q[1], q[2]], [q[0] + 9, q[1], q[2]]] });
-      play([.85], [.35, () => { S.fed = true; attach(); table.userData.face.paint(1); mood = 'happy'; man.userData.face('happy'); pop(); }], [.05, () => { pose(); walk([[0, 5.15]], Math.PI, null); }], [.7], [.05, ok]);
+    b.disabled = true; gl.onclick = null; walk([[0, 4.54]], Math.PI, () => {
+      // 봉투가 앞에서 곧장 입으로 들어가고, 손은 끝까지 봉투 양 끝을 잡고 있음
+      const pig = table.userData.pig; scene.updateMatrixWorld(true); scene.attach(env); const p0 = env.position.clone(), q0 = env.quaternion.clone(), end = pig.localToWorld(table.userData.mouth.clone()), mid = end.clone().add(V3(0, .035, .24)); let u = 0, bite = -1;
+      pose({ lean: .72, h: me.now.h.map(h => [...h]) });
+      act = dt => {
+        if (u < 1) {
+          u = Math.min(1, u + dt / 1.35); const a = ease(clamp(u / .58)), c = ease(clamp((u - .5) / .5)); env.position.copy(p0).lerp(mid, a).lerp(end, c); env.quaternion.copy(q0).slerp(BITE, Math.max(a * .5, c));
+          const e = local(env.position); [-1, 1].forEach((k, i) => { const h = [e[0] + k * 14, e[1] - 1, e[2] - 5]; me.want.h[i] = h; me.now.h[i] = [...h]; });
+          if (u >= 1) { S.fed = true; attach(); bite = 0; table.userData.face.paint(1); mood = 'happy'; man.userData.face('happy'); pop(); const h = me.now.h; pose({ lean: .45, h: [[h[0][0] - 7, h[0][1], h[0][2] - 9], [h[1][0] + 7, h[1][1], h[1][2] - 9]] }); play([.4], [.05, () => { pose(); walk([[0, 5.15]], Math.PI, null); }], [.7], [.05, ok]); }
+        }
+        if (bite >= 0 && bite < 1) { bite = Math.min(1, bite + dt * 2.6); pig.scale.set(1 + Math.sin(bite * Math.PI) * .05, 1 - Math.sin(bite * Math.PI) * .09, 1); }
+      };
     });
   }, 'feed'); gl.onclick = () => b.click();
 },
@@ -172,7 +183,7 @@ function tick(t) {
   raf = running ? requestAnimationFrame(tick) : 0; const gap = t - last, dt = Math.min(gap / 1000 || 0, .05); if (dpr > 1 && gap < 500) { slow = slow * .97 + gap * .03; if (slow > 42) { dpr = Math.max(1, dpr - .5); slow = 20; size(); } } last = t; t /= 1000;
   if (seq.length) { const s = seq[0]; if (!s.t && s.on) s.on(); s.t += dt; if (seq[0] === s && s.t >= s.d) seq.shift(); }
   if (act) act(dt, t); if (!running) return; moveMan(dt, t);
-  if (S.step === 2 && !S.fed) { const h = man.userData.hands; env.position.copy(h[0].position).lerp(h[1].position, .5); env.position.z += 5; env.position.y += 5; env.rotation.set(-.12, 0, 0); }
+  if (S.step === 2 && env.parent === man) { const h = man.userData.hands; env.position.copy(h[0].position).lerp(h[1].position, .5); env.position.z += 5; env.position.y += 5; env.rotation.set(-.12, 0, 0); }
   if (ket.visible) { const T = clamp((me.now.h[1][1] - 82) / 13); ket.position.copy(man.userData.hands[1].position); ket.rotation.set(T * .72, 0, 0); }
   if (fish.visible) { const m = car.userData.mirror; if (S.fish) { swing = Math.max(0, swing - dt * .5); fish.position.set(m.x, m.y - .02, m.z + .02); fish.rotation.set(0, .25, Math.sin(t * 7) * swing * .5); } else { man.userData.hands[1].getWorldPosition(fish.position); fish.rotation.set(0, .3, Math.sin(t * 3) * .06); } }
   for (const o of bits) if (o.life > 0) { o.life -= dt; o.v.y -= 9.8 * dt; o.position.addScaledVector(o.v, dt); if (o.position.y < .02) { o.position.y = .02; o.v.set(0, 0, 0); } if (o.life <= 0) o.visible = false; }
@@ -184,14 +195,14 @@ const start3 = () => { if (!running) { running = true; last = performance.now();
 function go(n) {
   const cut = $('game').hidden || !running; seq = []; act = null; me.bow = null; S.step = n; for (const e of ['onpointerdown', 'onpointermove', 'onpointerup', 'onpointercancel', 'onlostpointercapture', 'oncontextmenu', 'onclick']) gl[e] = null;
   if (n >= STEPS.length) { end(); return; } $('end').hidden = true; $('game').hidden = false; buildCar(); car.rotation.set(0, 0, 0); car.position.set(0, 0, 0); man.visible = true; man.userData.face('norm'); stream.visible = false; waves.forEach(w => w.visible = false); bits.forEach(b => { b.life = 0; b.visible = false; });
-  table.visible = n === 0 || n === 2 || n === 3; straw.visible = n !== 1 && n < 5; ghost.visible = n === 6; ket.visible = n === 4; fish.visible = n === 5 || n === 6;
-  const E = n === 0 || S.fed || n > 2; if (E) { attach(); } else { man.add(env); env.scale.setScalar(29); } table.userData.face.paint(E ? 1 : 0); env.visible = n !== 1;
+  table.userData.pig.scale.set(1, 1, 1); table.visible = n === 0 || n === 2 || n === 3; straw.visible = n !== 1 && n < 5; ghost.visible = n === 6; ket.visible = n === 4; fish.visible = n === 5 || n === 6;
+  const E = n === 0 || S.fed || n > 2; if (E) { attach(); } else { man.add(env); env.scale.setScalar(25); } table.userData.face.paint(E ? 1 : 0); env.visible = n !== 1;
   for (let i = 0; i < 4; i++) { car.userData.wheels[ORDER[i]].f = -1; milk(i, 0); }
   $('dots').innerHTML = STEPS.map((_, i) => `<li class="${i <= n ? 'on' : ''}"></li>`).join(''); STEPS[n](); size(); if (cut) { if (act) act(0, 0); cam.p.copy(cam.P); cam.l.copy(cam.Lk); } start3();
 }
 
 /* 부적과 결과 */
-const score = () => Math.min(100, Math.round(74 + S.held * 6));
+const score = () => S.sc || Math.min(100, Math.round(74 + S.held * 6));
 function portrait() { // 차만 투명 배경으로 찍기
   const o = document.createElement('canvas'); o.width = 960; o.height = 660; let r;
   try { r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }) } catch (e) { return o; }
@@ -200,27 +211,45 @@ function portrait() { // 차만 투명 배경으로 찍기
 }
 async function charm() {
   const w = 720, h = 1120, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), W = WISH[S.wish], nm = S.name || '내 차', D = '"East Sea Dokdo","Black Han Sans",cursive', B = '"Black Han Sans",sans-serif';
-  try { await Promise.race([Promise.all([document.fonts.load('90px "East Sea Dokdo"', '무사고' + W.t), document.fonts.load('40px "Black Han Sans"', nm + '정성점파인뷰2027정미년고사는마음이기록은가' + score())]), new Promise(r => setTimeout(r, 3000))]) } catch (e) { }
+  try { await Promise.race([Promise.all([document.fonts.load('90px "East Sea Dokdo"', '무사고' + W.t), document.fonts.load('40px "Black Han Sans"', nm + '정성점파인뷰2027정미년고사는마음이기록은가네차도지내자QR을찍으면바로시작,1분끝 ' + score())]), new Promise(r => setTimeout(r, 3000))]) } catch (e) { }
   const pic = portrait(); g.fillStyle = '#ffd43b'; g.fillRect(0, 0, w, h); g.fillStyle = '#f3bd22'; for (let i = 0; i < 46; i++)g.fillRect(0, i * 25 + (i * 7 % 11), w, 1.5);
   g.strokeStyle = g.fillStyle = '#c9241b'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 12; g.strokeRect(30, 30, w - 60, h - 60); g.lineWidth = 4; g.strokeRect(50, 50, w - 100, h - 100); g.textAlign = 'center'; g.font = '34px ' + B; g.fillText('2027 정미년', w / 2, 112);
   g.lineWidth = 11; g.beginPath(); g.arc(w / 2, 170, 26, 0, 7); g.moveTo(w / 2, 196); g.lineTo(w / 2, 228); for (const d of [-1, 1]) { g.moveTo(w / 2 + d * 26, 170); g.lineTo(w / 2 + d * 110, 170); g.lineTo(w / 2 + d * 110, 228); g.lineTo(w / 2 + d * 170, 228); g.lineTo(w / 2 + d * 170, 150); g.lineTo(w / 2 + d * 230, 150); g.lineTo(w / 2 + d * 230, 300); g.moveTo(w / 2 + d * 270, 360); for (let y = 360; y < 790; y += 54)g.quadraticCurveTo(w / 2 + d * 220, y + 27, w / 2 + d * 270, y + 54); } g.stroke();
   g.font = '250px ' + D; g.fillText('무사고', w / 2, 440); g.drawImage(pic, w / 2 - 245, 462, 490, 337); g.fillStyle = '#c9241b'; let z = 118; g.font = z + 'px ' + D; while (g.measureText(W.t).width > 560) g.font = (z -= 4) + 'px ' + D; g.fillText(W.t, w / 2, 898);
   g.fillRect(110, 932, 500, 66); g.fillStyle = '#ffd43b'; g.font = '36px ' + B; g.fillText(`정성 ${score()}점`, w / 2, 978); g.fillStyle = INK; g.font = '26px ' + B; g.fillText('고사는 마음이, 기록은 파인뷰가', w / 2, 1042);
   $('charm').src = $('charm2').src = c.toDataURL('image/png'); $('charm').alt = `${nm}의 무사고 부적. ${W.t}, 정성 ${score()}점`; c.toBlob(b => { charmBlob = b; }, 'image/png');
+  // 공유용: 부적 아래에 초대 문구와 QR
+  const k = document.createElement('canvas'); k.width = w; k.height = h + 210; const x = k.getContext('2d'); x.drawImage(c, 0, 0); x.fillStyle = '#c9241b'; x.fillRect(0, h, w, 210); x.fillStyle = '#fff'; x.fillRect(30, h + 20, 170, 170); x.fillStyle = INK; const rows = QR.split('.'), n = rows.length, u = 5, o = (170 - n * u) / 2; rows.forEach((r, i) => { const v = parseInt(r, 16).toString(2).padStart(n, '0'); for (let j = 0; j < n; j++)if (v[j] === '1') x.fillRect(30 + o + j * u, h + 20 + o + i * u, u, u); });
+  x.textAlign = 'left'; x.fillStyle = '#ffd43b'; x.font = '46px ' + B; x.fillText('네 차도 고사 지내자', 228, h + 82); x.fillStyle = '#fff'; x.font = '27px ' + B; x.fillText('QR을 찍으면 바로 시작, 1분이면 끝', 228, h + 126); x.font = '600 21px "IBM Plex Sans KR",sans-serif'; x.fillText(SITE.replace('https://', '').replace(/\/$/, ''), 228, h + 166); k.toBlob(b => { cardBlob = b; }, 'image/jpeg', .9);
 }
 function end() {
   stop3(); if (!S.fort) S.fort = draw4(); const p = score(), W = WISH[S.wish], nm = S.name || '내 차', f = S.fort; $('game').hidden = true; $('end').hidden = false; scrollTo(0, 0);
   $('rank').textContent = p >= 95 ? '신령님이 감동하셨습니다' : p >= 84 ? '돼지머리가 흐뭇해합니다' : '속전속결, 그래도 통했습니다'; $('say').textContent = `${nm}의 액운이 물러갔습니다. 정성 ${p}점.`; $('feat').innerHTML = `<b>${W.f}</b> ${W.d}`; $('fline').textContent = FORTUNE[f[0]];
-  $('items').innerHTML = [['행운의 간식', SNACK[f[1]]], ['행운의 주차 자리', SPOT[f[2]]], ['행운의 차 안 음악', SONG[f[3]]]].map(a => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join(''); $('note').textContent = ''; $('rank').focus({ preventScroll: true }); charm();
+  $('items').innerHTML = [['행운의 간식', SNACK[f[1]]], ['행운의 주차 자리', SPOT[f[2]]], ['행운의 차 안 음악', SONG[f[3]]]].map(a => `<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join(''); $('note').textContent = ''; $('acts').hidden = guest; $('join').hidden = !guest; $('zoomt').hidden = guest; if (guest) { $('rank').textContent = `친구가 보낸 ${nm === '내 차' ? '자동차' : nm} 부적`; $('say').textContent = `${W.t}, 정성 ${p}점. 네 차도 1분이면 고사 끝!`; } $('rank').focus({ preventScroll: true }); charm();
 }
 $('mute').onclick = e => { muted = !muted; e.target.textContent = muted ? '소리 꺼짐' : '소리 켜짐'; e.target.setAttribute('aria-pressed', muted); };
 $('zoom').onclick = () => $('big').showModal(); $('bx').onclick = () => $('big').close(); $('big').onclick = e => { if (e.target === $('big')) $('big').close(); };
-$('again').onclick = () => { S = init(); charmBlob = null; go(1); };
-$('copy').onclick = async () => { const t = `우리 ${S.name || '차'} 고사 지냈다! "${WISH[S.wish].t}" 부적 받음. 운전 운세: ${FORTUNE[S.fort[0]]} 네 차도 1분이면 돼.`; try { await navigator.clipboard.writeText(t); $('note').textContent = '복사했습니다. 부적 이미지와 함께 붙여 넣으세요.'; } catch (e) { $('note').textContent = t; } };
+$('again').onclick = () => { S = init(); charmBlob = cardBlob = null; go(1); };
+/* 공유 링크: 결과를 주소 뒤(#)에 담아, 받은 사람에게 같은 부적을 보여 줌 */
+const pack = () => SITE + '#gosa=' + [Object.keys(TYPES).indexOf(S.type), COLORS.findIndex(c => c[0] === S.color), S.wish, score(), ...S.fort, encodeURIComponent(S.name).replace(/\./g, '%2E')].join('.');
+function unpack() {
+  const m = /^#gosa=(\d)\.(\d)\.(\d)\.(\d+)\.(\d+)\.(\d+)\.(\d+)\.(\d+)\.(.*)$/.exec(location.hash); if (!m) return null; const v = m.slice(1, 9).map(Number), T = Object.keys(TYPES)[v[0]], C = COLORS[v[1]]; let n = ''; try { n = decodeURIComponent(m[9]).trim().slice(0, 7) } catch (e) { }
+  if (!T || !C || !WISH[v[2]] || !FORTUNE[v[4]] || !SNACK[v[5]] || !SPOT[v[6]] || !SONG[v[7]]) return null; return { ...init(), step: STEPS.length, type: T, color: C[0], name: n, wish: v[2], sc: Math.min(100, Math.max(74, v[3])), fort: v.slice(4, 8) };
+}
+const words = () => `우리 ${S.name || '차'} 고사 지냈다! "${WISH[S.wish].t}" 부적 받았어.\n운전 운세: ${FORTUNE[S.fort[0]]}\n\n네 차도 고사 지내러 가기\n${pack()}`;
+const copy = async t => { try { await navigator.clipboard.writeText(t); return true } catch (e) { return false } };
+$('share').onclick = async () => {
+  const t = words(), f = cardBlob && new File([cardBlob], 'musago-charm.jpg', { type: 'image/jpeg' }); const c = copy(t);
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: t }); $('note').textContent = '문구나 링크가 빠졌다면 대화창에 붙여 넣으세요. 이미 복사해 두었습니다.'; } catch (e) { $('note').textContent = e.name === 'AbortError' ? '' : '공유 창을 열지 못했습니다. 문구와 링크는 복사해 두었습니다.'; } }
+  else $('note').textContent = await c ? '이 브라우저는 이미지를 함께 보낼 수 없어 문구와 링크를 복사했습니다. 링크를 열면 부적이 보입니다.' : t;
+};
+$('copy').onclick = async () => { const t = words(); $('note').textContent = await copy(t) ? '문구와 링크를 복사했습니다. 링크를 열면 이 부적이 보입니다.' : t; };
+$('join').onclick = () => { try { history.replaceState(null, '', location.pathname + location.search) } catch (e) { } S = init(); guest = false; charmBlob = cardBlob = null; gong(); go(1); };
+const invited = () => { const v = unpack(); if (!v) return false; S = v; guest = true; go(S.step); return true; }; addEventListener('hashchange', invited);
 const saved = ok => { $('note').textContent = ok ? '부적을 저장했습니다.' : '저장이 안 되면 부적을 눌러 크게 연 뒤 길게 눌러 저장하세요.'; };
 { $('save').hidden = false; $('save').onclick = () => { if (!charmBlob) return; const u = URL.createObjectURL(charmBlob), a = document.createElement('a'); a.href = u; a.download = 'musago-charm.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); saved(0); }; }
 /* 글꼴이 도착하면 3D 글자를 다시 그림 */
 document.fonts.load('40px "Black Han Sans"', '경2027 무사고 기원축막걸리').then(() => { world.banner.paint(); env.userData.t.paint(); }).catch(() => { }); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { car && car.userData.plate.paint(S.name || '내 차'); if (S.step === 6) ghost.userData.t.paint(S.wish < 0 ? '액운' : WISH[S.wish].g); });
-go(0);
+if (!invited()) go(0);
 }
 }
