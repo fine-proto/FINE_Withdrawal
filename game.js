@@ -236,14 +236,13 @@ function unpack() {
   const m = /^#gosa=(\d)\.(\d)\.(\d)\.(\d+)\.(\d+)\.(\d+)\.(\d+)\.(\d+)\.(.*)$/.exec(location.hash); if (!m) return null; const v = m.slice(1, 9).map(Number), T = Object.keys(TYPES)[v[0]], C = COLORS[v[1]]; let n = ''; try { n = decodeURIComponent(m[9]).trim().slice(0, 7) } catch (e) { }
   if (!T || !C || !WISH[v[2]] || !FORTUNE[v[4]] || !SNACK[v[5]] || !SPOT[v[6]] || !SONG[v[7]]) return null; return { ...init(), step: STEPS.length, type: T, color: C[0], name: n, wish: v[2], sc: Math.min(100, Math.max(74, v[3])), fort: v.slice(4, 8) };
 }
-const words = () => `우리 ${S.name || '차'} 고사 지냈다! "${WISH[S.wish].t}" 부적 받았어.\n운전 운세: ${FORTUNE[S.fort[0]]}\n\n네 차도 고사 지내러 가기\n${pack()}`;
+const words = () => `우리 ${S.name || '차'} 고사 지냈다! "${WISH[S.wish].t}" 부적 받았어.\n운전 운세: ${FORTUNE[S.fort[0]]}\n\n내 차도 고사 지내러 가기\n${pack()}`;
 const copy = async t => { try { await navigator.clipboard.writeText(t); return true } catch (e) { return false } };
 $('share').onclick = async () => {
   const t = words(), f = cardBlob && new File([cardBlob], 'musago-charm.jpg', { type: 'image/jpeg' }); const c = copy(t);
   if (f && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: t }); $('note').textContent = '문구나 링크가 빠졌다면 대화창에 붙여 넣으세요. 이미 복사해 두었습니다.'; } catch (e) { $('note').textContent = e.name === 'AbortError' ? '' : '공유 창을 열지 못했습니다. 문구와 링크는 복사해 두었습니다.'; } }
   else $('note').textContent = await c ? '이 브라우저는 이미지를 함께 보낼 수 없어 문구와 링크를 복사했습니다. 링크를 열면 부적이 보입니다.' : t;
 };
-$('copy').onclick = async () => { const t = words(); $('note').textContent = await copy(t) ? '문구와 링크를 복사했습니다. 링크를 열면 이 부적이 보입니다.' : t; };
 $('join').onclick = () => { try { history.replaceState(null, '', location.pathname + location.search) } catch (e) { } S = init(); guest = false; charmBlob = cardBlob = null; gong(); go(1); };
 const invited = () => { const v = unpack(); if (!v) return false; S = v; guest = true; go(S.step); return true; }; addEventListener('hashchange', invited);
 const saved = ok => { $('note').textContent = ok ? '부적을 저장했습니다.' : '저장이 안 되면 부적을 눌러 크게 연 뒤 길게 눌러 저장하세요.'; };
