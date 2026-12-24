@@ -47,7 +47,16 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 #wishes button{padding:8px 10px}
 label{display:flex;align-items:center;gap:10px;font-weight:600}
 label input{flex:1;height:48px;border:2px solid #cfc5ba;border-radius:12px;padding:0 14px;background:#fff;font-weight:400}
-#bow{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#bow,#po{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gauge{background:linear-gradient(90deg,var(--charm) var(--g,0%),var(--fire) var(--g,0%))}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.blink{animation:blink 3.6s infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes shiver{25%{transform:translateX(-2.5px)}75%{transform:translateX(2.5px)}}
+.shiver{animation:shiver .16s linear infinite}
+@keyframes wave{from{transform:scale(.4);opacity:1}to{transform:scale(3.2);opacity:0}}
+.wave{fill:none;stroke:#fff;stroke-width:4;transform-box:fill-box;transform-origin:50% 50%;animation:wave .9s ease-out both}.w2{animation-delay:.22s}
+@keyframes slide{from{transform:translateX(460px)}}
+.slide{animation:slide .55s cubic-bezier(.2,.8,.3,1)}
 @keyframes hang{0%{transform:rotate(26deg)}25%{transform:rotate(-18deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
 .swing{animation:hang 1.6s ease-out;transform-box:fill-box;transform-origin:50% 0}
 @keyframes flick{50%{transform:scaleY(1.18)}}
@@ -68,37 +77,40 @@ label input{flex:1;height:48px;border:2px solid #cfc5ba;border-radius:12px;paddi
 </main>
 
 <style>
-#end{background:var(--red);min-height:100%}
-#end .top{padding:28px max(16px,calc(50vw - 400px)) 36px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,5vw,48px);align-items:center;color:#fff}
-#charm{width:100%;display:block;box-shadow:0 14px 0 #8f130d;transform:rotate(-1.5deg)}
-#end h2{font-size:clamp(32px,8vw,50px)}
-#say{font-size:18px;margin:12px 0 20px}
-#acts{display:grid;gap:10px}
-#acts button{width:100%}
-#acts .go{color:var(--ink)}#acts button:not(.go){background:#fff;color:var(--ink)}
-#note{min-height:1.6em;margin-top:8px;font-size:15px}
-#fine{background:#fff;padding:34px max(16px,calc(50vw - 400px)) 40px;display:grid;gap:10px}
-#fine h2{font-size:clamp(28px,6vw,40px)}
-#feat{font-size:18px}#feat b{background:var(--charm);padding:2px 8px}
-#fine small{font-size:13px;color:#5d534b}
-#fine a{display:inline-flex;align-items:center;min-height:48px;color:#a83c00;font-weight:600}
-@media(max-width:620px){#end .top{grid-template-columns:minmax(0,1fr)}#charm{max-width:290px;margin:auto}}
+#end{background:var(--red);min-height:100%;display:flex;flex-direction:column}
+#end .top{padding:20px max(16px,calc(50vw - 400px)) 22px;display:grid;grid-template-columns:clamp(116px,34vw,250px) minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center;color:#fff}
+#zoom{padding:0;background:none;border-radius:0;display:block;transform:rotate(-2deg);box-shadow:0 8px 0 #8f130d}
+#charm{width:100%;display:block}
+#end h1{font-size:clamp(27px,7vw,48px)}
+#say{font-size:17px;margin-top:10px}
+#zoomt{font-size:14px;margin-top:8px;color:#ffe2a0}
+#promo{background:#fff;padding:22px max(16px,calc(50vw - 400px)) 24px;display:grid;gap:10px}
+#promo h2{font-size:clamp(25px,6.500vw,38px)}
+#feat{font-size:17px}#feat b{background:var(--charm);padding:2px 8px}
+#promo a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--fire);color:var(--ink);font-weight:600;font-size:17px;text-decoration:none;padding:8px 16px;margin-top:4px}
+#promo a:focus-visible{outline:3px solid #1665d8;outline-offset:2px}
+#acts{padding:20px max(16px,calc(50vw - 400px));display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#acts button{background:var(--charm);color:var(--ink);font-weight:600}#acts #again{background:#fff;grid-column:1/-1}
+#note{grid-column:1/-1;font-size:15px;color:#fff;min-height:1.5em}
+#end small{display:block;margin-top:auto;padding:0 max(16px,calc(50vw - 400px)) 24px;font-size:13px;color:#ffd9d3}
+#big{border:0;padding:0;background:none;max-width:min(92vw,56dvh);margin:auto}#big img{width:100%;display:block}#big::backdrop{background:#000b}#big button{width:100%;margin-top:10px;background:#fff}
 </style>
 <main id="end" hidden>
   <div class="top">
-    <img id="charm" alt="무사고 부적">
-    <div><h2 id="rank" tabindex="-1"></h2><p id="say"></p>
-      <div id="acts"><button class="go" id="save" type="button" hidden>부적 저장하기</button><button id="copy" type="button">단톡방에 보낼 문구 복사</button><button id="again" type="button">다른 차도 고사 지내기</button></div>
-      <p id="note" role="status">저장 버튼을 누르거나 부적을 길게 눌러 저장하세요.</p></div>
+    <button id="zoom" type="button" aria-label="부적 크게 보기"><img id="charm" alt="무사고 부적"></button>
+    <div><h1 id="rank" tabindex="-1"></h1><p id="say"></p><p id="zoomt">부적을 누르면 크게 보입니다.</p></div>
   </div>
-  <div id="fine"><h2>고사는 마음이, 기록은 파인뷰가</h2><p id="feat"></p><a href="https://www.youtube.com/@FINEDRIVENavi">파인뷰 채널에서 기능 보기</a><small>재미로 즐기는 콘텐츠입니다. 부적이 있어도 안전운전하세요. 입력한 별명은 어디에도 전송되지 않습니다. 기능은 모델에 따라 다를 수 있습니다. 내부 검토용 시안.</small></div>
+  <section id="promo"><h2>고사는 마음이, 기록은 파인뷰가</h2><p id="feat"></p><a href="https://www.youtube.com/@FINEDRIVENavi">파인뷰 기능 보러 가기</a></section>
+  <div id="acts"><button id="save" type="button" hidden>부적 저장하기</button><button id="copy" type="button">공유 문구 복사</button><button id="again" type="button">다른 차도 고사 지내기</button><p id="note" role="status"></p></div>
+  <small>재미로 즐기는 콘텐츠입니다. 부적이 있어도 안전운전하세요. 입력한 별명은 어디에도 전송되지 않습니다. 기능은 모델에 따라 다를 수 있습니다.</small>
+  <dialog id="big"><img id="charm2" alt="무사고 부적 크게 보기"><button type="button" id="bx">닫기</button></dialog>
 </main>
 
 <script>
 {
 const $=i=>document.getElementById(i),svg=$('svg'),panel=$('panel');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const TYPES={sedan:{n:'세단',w:216,b:74,r:58,rw:140},suv:{n:'SUV',w:222,b:92,r:66,rw:166},mini:{n:'경차',w:176,b:78,r:68,rw:132},truck:{n:'트럭',w:206,b:84,r:84,rw:176}};
+const TYPES={sedan:{n:'세단'},suv:{n:'SUV'},mini:{n:'경차'},truck:{n:'전기밴'}};
 const COLORS=[['#f4f4f1','흰색'],['#33373d','검정'],['#9aa4ad','은색'],['#d8342b','빨강'],['#2f5fc4','파랑'],['#f2b51d','노랑']];
 const WISH=[
  {k:'문콕·수리비',g:'수리비',t:'수리비 폭탄 퇴치',f:'AI 예상 수리비',d:'그래도 긁혔다면, 놀라기 전에 예상 수리비부터 확인하세요.'},
@@ -116,23 +128,52 @@ const gong=()=>[98,147,203,291].forEach((f,i)=>tone(f,2.4-i*.4,.22/(i+1)));
 const pop=()=>{tone(520,.12,.2,'triangle');setTimeout(()=>tone(780,.16,.2,'triangle'),90)};
 
 /* 그림 */
-const dark=c=>c==='#33373d'?'#1d2024':`color-mix(in srgb,${c} 76%,#1a1020)`;
-function shade(c){const n=parseInt(c.slice(1),16),f=v=>Math.round(v*.76).toString(16).padStart(2,'0');return '#'+f(n>>16)+f(n>>8&255)+f(n&255)}
-function front(t,c,name){ // 바닥 중심이 0,0
- const {w,b,r,rw}=TYPES[t],h=w/2,y=-18-b,top=y-r,s=shade(c),k=rw/2;
- return `<ellipse cx="6" cy="2" rx="${h+14}" ry="10" fill="#0003"/>
- <rect x="${-h+8}" y="-44" width="36" height="46" rx="9" fill="#1b1b1e"/><rect x="${h-44}" y="-44" width="36" height="46" rx="9" fill="#1b1b1e"/>
- <path d="M${-h+16} ${y+10}Q${-k-4} ${top} ${-k+16} ${top}H${k-16}Q${k+4} ${top} ${h-16} ${y+10}Z" fill="${c}"/>
- <path d="M${-h+30} ${y+4}Q${-k+8} ${top+10} ${-k+22} ${top+9}H${k-22}Q${k-8} ${top+10} ${h-30} ${y+4}Z" fill="#23465a"/>
- <path d="M${-h+44} ${y+4}L${-k+34} ${top+9}H-14L-46 ${y+4}Z" fill="#6fa9c0" opacity=".55"/>
- <rect x="-13" y="${top+9}" width="26" height="15" rx="3" fill="#111"/><circle cx="-3" cy="${top+17}" r="4.5" fill="#3c4c5c"/><circle cx="7" cy="${top+15}" r="2" fill="#ff6a13"/>
- <rect x="${-h-12}" y="${y-8}" width="26" height="17" rx="7" fill="${s}"/><rect x="${h-14}" y="${y-8}" width="26" height="17" rx="7" fill="${s}"/>
- <path d="M${-h} ${y+24}Q${-h} ${y} ${-h+26} ${y}H${h-26}Q${h} ${y} ${h} ${y+24}V-26Q${h} -14 ${h-14} -14H${-h+14}Q${-h} -14 ${-h} -26Z" fill="${c}"/>
- <path d="M${-h} -40H${h}V-26Q${h} -14 ${h-14} -14H${-h+14}Q${-h} -14 ${-h} -26Z" fill="${s}"/>
- <path d="M${-h+30} ${y+7}H${h-30}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
- ${[-1,1].map(d=>`<ellipse cx="${d*(h-30)}" cy="${y+30}" rx="21" ry="14" fill="#fff8d8" stroke="#1d1713" stroke-width="3"/><circle cx="${d*(h-32)}" cy="${y+31}" r="7" fill="#1d1713"/><circle cx="${d*(h-32)+2.5}" cy="${y+28}" r="2.4" fill="#fff"/>`).join('')}
- <path d="M-34 ${y+24}Q0 ${y+44} 34 ${y+24}L28 ${y+36}Q0 ${y+50} -28 ${y+36}Z" fill="#1d1713"/>
- <rect x="-46" y="-40" width="92" height="22" rx="4" fill="#fff" stroke="#1d1713" stroke-width="2"/><text x="0" y="-23.5" font-size="15" text-anchor="middle" fill="#1d1713" font-family="Black Han Sans,sans-serif">${esc(name||'내 차')}</text>`}
+const mix=(c,t,a)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(c),B=h(t);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*a).toString(16).padStart(2,'0')).join('')};
+const INK='#1d1713';
+/* 캐릭터 자동차: 바닥 중심이 0,0. 차급마다 몸과 얼굴이 다름 */
+const PLATE={sedan:-23,suv:-31,mini:-26,truck:-25},MIR={sedan:[124,-90],suv:[124,-112],mini:[98,-92],truck:[112,-104]};
+function eye(x,y,rx,ry,m,o){const k=x<0?-1:1,sq=o.sq,lens=(a,f,s)=>sq?`<rect x="${x-rx-a}" y="${y-ry-a}" width="${2*rx+2*a}" height="${2*ry+2*a}" rx="${sq+a}" fill="${f}"${s||''}/>`:`<ellipse cx="${x}" cy="${y}" rx="${rx+a}" ry="${ry+a}" fill="${f}"${s||''}/>`;
+ const r=Math.min(rx,ry)*(m==='scare'?.42:.8),px=x-k*2,py=y+(m==='scare'?0:1);
+ let s=lens(4,INK)+lens(0,'url(#lamp)');
+ if(m==='happy'||m==='pray'){const d=m==='pray'?ry*.8:-ry*1.3;s+=`<path d="M${x-rx*.62} ${y+(m==='pray'?-1:ry*.35)}q${rx*.62} ${d} ${rx*1.24} 0" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+ else s+=`<g class="blink"><circle cx="${px}" cy="${py}" r="${r}" fill="${o.iris}"/><circle cx="${px}" cy="${py}" r="${r*.62}" fill="${INK}"/><circle cx="${px+r*.35}" cy="${py-r*.4}" r="${r*.3}" fill="#fff"/><circle cx="${px-r*.4}" cy="${py+r*.4}" r="${r*.15}" fill="#fff"/></g>${o.lid&&m!=='scare'?`<path d="M${x-rx-5} ${y-ry*.2}Q${x} ${y-ry*.62} ${x+rx+5} ${y-ry*.2}V${y-ry-5}H${x-rx-5}Z" fill="${o.lid}"/><path d="M${x-rx-3} ${y-ry*.2}Q${x} ${y-ry*.62} ${x+rx+3} ${y-ry*.2}" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`:''}`;
+ const t=m==='scare'?-k*9:m==='happy'?k*3:k*o.tilt,by=y-ry-o.by-(m==='scare'||m==='happy'?4:0);
+ return s+`<path d="M${x-k*rx*.95} ${by+(m==='scare'?-6:t*.6)}Q${x} ${by-6} ${x+k*rx*.95} ${by+(m==='scare'?6:-t*.2)}" stroke="${o.bc}" stroke-width="${o.bw}" fill="none" stroke-linecap="round"/>`}
+function mouth(w,y,h,m,kind){if(m==='scare')return `<path d="M${-w*.7} ${y+h}q${w*.175} ${-h*.9} ${w*.35} 0t${w*.35} 0t${w*.35} 0t${w*.35} 0" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const b=m==='happy'?1.5:1,p=`M${-w} ${y}Q0 ${y+h*.55*b} ${w} ${y}Q${w*.94} ${y+h*b} 0 ${y+h*1.42*b}Q${-w*.94} ${y+h*b} ${-w} ${y}Z`;
+ const inner=kind==='bars'?Array.from({length:11},(_,i)=>`<path d="M${-w+i*w/5} ${y}V${y+h*2.5}" stroke="#c9d0d6" stroke-width="3"/>`).join(''):kind==='teeth'?`<path d="M${-w} ${y-2}Q0 ${y+h*.55*b} ${w} ${y-2}V${y+4}Q0 ${y+h*.55*b+13} ${-w} ${y+4}Z" fill="#fff"/>`:`<ellipse cy="${y+h*1.5*b}" rx="${w*.55}" ry="${h*.6}" fill="#f0656d"/>`;
+ return `<clipPath id="mo"><path d="${p}"/></clipPath><path d="${p}" fill="#241a1b"/><g clip-path="url(#mo)">${inner}</g><path d="${p}" fill="none" stroke="${kind==='bars'?'#e6eaee':INK}" stroke-width="${kind==='bars'?4:3.5}" stroke-linejoin="round"/>`}
+function front(t,c,name,m='norm'){const hi=mix(c,'#ffffff',.42),lo=mix(c,'#15101c',.3),dk=mix(c,'#15101c',.52),blk=c==='#33373d',brow=blk?'#e9edf0':INK,H={sedan:118,suv:116,mini:92,truck:104}[t],[mx,my]=MIR[t];
+ const wheel=(x,w)=>`<rect x="${x-w/2}" y="-42" width="${w}" height="44" rx="9" fill="#17171a"/><path d="M${x-w/2+6} -34v30M${x} -34v32M${x+w/2-6} -34v30" stroke="#34343a" stroke-width="3"/>`;
+ const cam=y=>`<path d="M-9 ${y-3}h18v6h-18z" fill="#0c0c0e"/><rect x="-16" y="${y+1}" width="32" height="15" rx="5" fill="#111"/><circle cx="-4" cy="${y+8.5}" r="5" fill="#45586b"/><circle cx="-5.5" cy="${y+7}" r="1.600" fill="#dff"/><circle cx="9" cy="${y+8.500}" r="2.300" fill="#ff6a13"/>`;
+ const mirror=[-1,1].map(k=>`<path d="M${k*(mx-22)} ${my+9}L${k*(mx-4)} ${my+3}" stroke="${dk}" stroke-width="8" stroke-linecap="round"/><path d="M${k*(mx-12)} ${my-9}Q${k*(mx+12)} ${my-13} ${k*(mx+12)} ${my+2}Q${k*(mx+10)} ${my+10} ${k*(mx-12)} ${my+8}Z" fill="${k<0?c:lo}" stroke="${dk}" stroke-width="1.500"/>`).join('');
+ const glare=(a,b,y1,y2)=>`<path d="M${a} ${y1}L${a+30} ${y2}h22L${a+18} ${y1}Z" fill="#fff" opacity=".22"/><path d="M${a+26} ${y1}L${a+59} ${y2}h7L${a+33} ${y1}Z" fill="#fff" opacity=".18"/>`;
+ const cheeks=(x,y,r)=>[-1,1].map(k=>`<ellipse cx="${k*x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="#ff6f78" opacity="${m==='happy'?.75:.42}"/>`).join('');
+ const seats=(y,x)=>[-1,1].map(k=>`<rect x="${k*x-13}" y="${y}" width="26" height="24" rx="9" fill="#132c39" opacity=".7"/>`).join('');
+ let s;
+ if(t==='sedan')s=`${wheel(-88,36)}${wheel(88,36)}${mirror}
+  <path d="M-98 -84C-84 -110 -70 -134 -48 -138Q0 -143 48 -138C70 -134 84 -110 98 -84Z" fill="url(#bd)"/><path d="M-84 -84C-73 -106 -62 -126 -45 -130Q0 -134 45 -130C62 -126 73 -106 84 -84Z" fill="url(#gl)"/>${seats(-108,34)}${glare(-66,0,-85,-129)}${cam(-131)}
+  <path d="M-118 -50C-121 -72 -112 -84 -92 -88Q0 -99 92 -88C112 -84 121 -72 118 -50L116 -24Q114 -11 98 -11H-98Q-114 -11 -116 -24Z" fill="url(#bd)"/>
+  <path d="M-58 -88Q-46 -76 -50 -62M58 -88Q46 -76 50 -62" stroke="${dk}" stroke-width="2.500" fill="none" opacity=".6"/><path d="M-84 -83Q0 -93 84 -83" stroke="${hi}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M-116 -30Q0 -16 116 -30V-24Q114 -11 98 -11H-98Q-114 -11 -116 -24Z" fill="${dk}"/><path d="M-104 -20Q0 -8 104 -20" stroke="#dfe4e8" stroke-width="2.500" fill="none"/>
+  ${mouth(48,-59,17,m,'bars')}${[-1,1].map(k=>eye(k*83,-58,25,13,m,{iris:'#6b4a2b',lid:c,tilt:5,by:6,bw:6,bc:brow})).join('')}`;
+ else if(t==='suv')s=`${wheel(-90,40)}${wheel(90,40)}<path d="M-82 -181H-52M52 -181H82" stroke="#2b2b30" stroke-width="6" stroke-linecap="round"/>${mirror}
+  <path d="M-102 -106L-91 -164Q-88 -177 -74 -177H74Q88 -177 91 -164L102 -106Z" fill="url(#bd)"/><path d="M-89 -106L-80 -158Q-78 -166 -70 -166H70Q78 -166 80 -158L89 -106Z" fill="url(#gl)"/>${seats(-132,40)}${glare(-72,0,-107,-165)}${cam(-167)}
+  <path d="M-116 -92Q-116 -110 -98 -111H98Q116 -110 116 -92V-32Q116 -17 100 -17H-100Q-116 -17 -116 -32Z" fill="url(#bd)"/><path d="M-94 -104H94" stroke="${hi}" stroke-width="4" stroke-linecap="round"/><path d="M-62 -110L-54 -98H54L62 -110" stroke="${dk}" stroke-width="2.500" fill="none" opacity=".6"/>
+  <path d="M-116 -44H-104L-88 -38H88L104 -44H116V-32Q116 -17 100 -17H-100Q-116 -17 -116 -32Z" fill="#2a2b30"/><path d="M-58 -19L-50 -11H50L58 -19Z" fill="#c4cad0"/><circle cx="-76" cy="-27" r="5" fill="#fff3c4"/><circle cx="76" cy="-27" r="5" fill="#fff3c4"/>
+  ${mouth(42,-74,19,m,'teeth')}${[-1,1].map(k=>eye(k*80,-73,21,16,m,{iris:'#2f7a4d',sq:9,tilt:-4,by:5,bw:9,bc:brow})).join('')}`;
+ else if(t==='mini')s=`${wheel(-68,30)}${wheel(68,30)}${mirror}
+  <path d="M-80 -86C-76 -118 -66 -144 -40 -148Q0 -153 40 -148C66 -144 76 -118 80 -86Z" fill="url(#bd)"/><path d="M-68 -88C-64 -114 -56 -134 -36 -138Q0 -142 36 -138C56 -134 64 -114 68 -88Z" fill="url(#gl)"/>${seats(-114,28)}${glare(-54,0,-88,-137)}${cam(-139)}
+  <path d="M-92 -52C-94 -80 -82 -91 -60 -94Q0 -102 60 -94C82 -91 94 -80 92 -52L90 -28Q88 -12 72 -12H-72Q-88 -12 -90 -28Z" fill="url(#bd)"/><path d="M-52 -89Q0 -97 52 -89" stroke="${hi}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-90 -26Q0 -12 90 -26Q88 -12 72 -12H-72Q-88 -12 -90 -26Z" fill="${dk}"/>
+  ${cheeks(72,-38,11)}${mouth(19,-54,12,m,'tongue')}${[-1,1].map(k=>eye(k*53,-62,20,20,m,{iris:'#2c6fb5',tilt:2,by:3,bw:4.5,bc:brow})+(m==='norm'?`<path d="M${k*70} -76l${k*9} -5M${k*73} -69l${k*9} -2" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`:'')).join('')}`;
+ else s=`${wheel(-78,34)}${wheel(78,34)}${mirror}
+  <path d="M-104 -34L-98 -112Q-92 -176 -76 -184Q0 -194 76 -184Q92 -176 98 -112L104 -34Q104 -14 88 -14H-88Q-104 -14 -104 -34Z" fill="url(#bd)"/><path d="M-60 -181Q0 -188 60 -181" stroke="${hi}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M-87 -98Q-84 -158 -70 -171Q0 -179 70 -171Q84 -158 87 -98Q0 -86 -87 -98Z" fill="url(#gl)"/>${seats(-126,38)}${glare(-68,0,-97,-171)}${cam(-174)}<path d="M-46 -94L-8 -108M8 -92L46 -106" stroke="#0c171d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-103 -44Q0 -30 103 -44L104 -34Q104 -14 88 -14H-88Q-104 -14 -104 -34Z" fill="#303238"/><path d="M-88 -83Q0 -70 88 -83" stroke="${dk}" stroke-width="2" fill="none" opacity=".5"/>
+  ${cheeks(49,-50,8)}${mouth(25,-66,11,m,'tongue')}${[-1,1].map(k=>eye(k*75,-62,13,17,m,{iris:'#5a4a9c',sq:12,tilt:0,by:4,bw:5,bc:brow})).join('')}`;
+ const y=PLATE[t];
+ return `<defs><linearGradient id="bd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${lo}"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17323f"/><stop offset="1" stop-color="#5d93a8"/></linearGradient><linearGradient id="lamp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffeeb0"/></linearGradient></defs>
+ <ellipse cx="5" cy="2" rx="${H+14}" ry="10" fill="#0003"/>${s}<rect x="-42" y="${y-10}" width="84" height="20" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="0" y="${y+5.500}" font-size="15" text-anchor="middle" fill="${INK}" font-family="Black Han Sans,sans-serif">${esc(name||'내 차')}</text>`}
 const peak=(x,w,h,c,e)=>`<path d="M${x-w} 262C${x-w*.55} 250 ${x-w*.42} ${262-h} ${x} ${262-h}C${x+w*.42} ${262-h} ${x+w*.55} 250 ${x+w} 262Z" fill="${c}" stroke="${e}" stroke-width="3"/><path d="M${x} ${268-h}C${x+w*.4} ${268-h} ${x+w*.5} 250 ${x+w*.92} 260L${x+w*.3} 262C${x+w*.2} ${262-h*.4} ${x+w*.18} ${262-h*.8} ${x} ${268-h}Z" fill="#0b3b4a" opacity=".28"/>`;
 const pine=(x,s)=>`<g transform="translate(${x} 262) scale(${s})"><path d="M-5 0Q4 -45 -4 -96L7 -96Q12 -45 9 0Z" fill="#9c3f22"/>${[[-20,-88,34],[24,-100,32],[0,-118,34],[28,-66,24]].map(a=>`<ellipse cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="14" fill="#17664f"/><path d="M${a[0]-a[2]*.7} ${a[1]-5}Q${a[0]} ${a[1]-16} ${a[0]+a[2]*.7} ${a[1]-5}" stroke="#4fae7d" stroke-width="3" fill="none"/>`).join('')}</g>`;
 const waves=Array.from({length:48},(_,i)=>{const x=-900+i*46;return `<path d="M${x-23} 276a23 21 0 0 1 46 0" fill="#1c6f94" stroke="#fff" stroke-width="2.5"/><path d="M${x-12} 276a12 11 0 0 1 24 0" fill="#e9f6f7"/>`}).join('');
@@ -154,20 +195,50 @@ const candle=x=>`<g transform="translate(${x} 372)"><rect x="-10" y="-8" width="
 const table=(happy,env)=>`<path d="M62 432l-10 6M338 432l10 6" stroke="#0004" stroke-width="8"/><path d="M58 392v44M342 392v44" stroke="#651711" stroke-width="12"/><path d="M44 358H356L372 386H28Z" fill="#a3281d"/><rect x="28" y="386" width="344" height="18" fill="#7a1b13"/>
  ${candle(56)}${candle(344)}<g transform="translate(108 374)"><rect x="-26" y="-34" width="52" height="34" rx="3" fill="#7d3a35"/><path d="M-26 -25h52M-26 -15h52M-26 -6h52" stroke="#f3e3da" stroke-width="4"/></g>
  <g transform="translate(292 374)"><ellipse rx="28" ry="7" fill="#e8dccb"/>${[[-13,-13,'#d9361f'],[13,-13,'#d9361f'],[0,-32,'#f0b429']].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="14" fill="${a[2]}"/><path d="M${a[0]-7} ${a[1]-6}q4 -5 8 -4" stroke="#fff" stroke-width="2.500" fill="none"/>`).join('')}</g>${pig(happy,env)}`;
-const person=down=>down?`<g><ellipse cx="200" cy="546" rx="64" ry="8" fill="#0003"/><ellipse cx="200" cy="488" rx="22" ry="17" fill="#2a1c17"/><path d="M170 498Q134 484 142 470M230 498Q266 484 258 470" stroke="#264a7f" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M146 540Q144 488 200 486Q256 488 254 540Z" fill="#2f5fa8"/><path d="M200 486Q256 488 254 540H222Q230 504 200 486Z" fill="#224783"/><ellipse cx="178" cy="542" rx="14" ry="9" fill="#f5f1ea"/><ellipse cx="222" cy="542" rx="14" ry="9" fill="#f5f1ea"/></g>`
- :`<g><ellipse cx="200" cy="550" rx="40" ry="7" fill="#0003"/><path d="M184 500V546M216 500V546" stroke="#39322d" stroke-width="20"/><path d="M166 464Q166 442 200 442Q234 442 234 464L238 512H162Z" fill="#2f5fa8"/><path d="M212 443Q234 445 234 464L238 512H216Z" fill="#224783"/><circle cx="200" cy="424" r="20" fill="#2a1c17"/><circle cx="180" cy="428" r="4" fill="#efb893"/><circle cx="220" cy="428" r="4" fill="#efb893"/></g>`;
-const mat=`<path d="M112 452H288L312 556H88Z" fill="#dcb965"/><path d="M112 452H288L291 463H109ZM91 544H309L312 556H88Z" fill="#c9241b"/>`;
-const car=(y,s=1,x=200)=>`<g id="car" transform="translate(${x} ${y}) scale(${s})">${front(S.type,S.color,S.name)}</g>`;
+/* 절하는 사람: 3차원 관절을 뒤쪽 비스듬한 시점으로 투영 */
+const POSE={
+ stand:{hip:[0,50,0],sh:[0,82,0],hd:[0,99,1],kn:[7,27,1],an:[7,4,0],to:[7,2,8],el:[17,66,-1],ha:[14,49,3]},
+ fold:{hip:[0,50,0],sh:[0,82,0],hd:[0,98,3],kn:[7,27,1],an:[7,4,0],to:[7,2,8],el:[18,64,5],ha:[3,56,14]},
+ raise:{hip:[0,50,0],sh:[0,82,0],hd:[0,98,3],kn:[7,27,1],an:[7,4,0],to:[7,2,8],el:[20,84,10],ha:[4,96,17]},
+ squat:{hip:[0,34,-9],sh:[0,66,3],hd:[0,82,8],kn:[9,19,11],an:[7,4,-4],to:[7,2,4],el:[19,66,14],ha:[4,76,24]},
+ kneel:{hip:[0,20,-9],sh:[0,52,0],hd:[0,68,5],kn:[9,5,12],an:[8,4,-14],to:[7,2,-21],el:[18,46,12],ha:[5,46,25]},
+ down:{hip:[0,23,-12],sh:[0,16,19],hd:[0,8,33],kn:[9,5,10],an:[8,4,-15],to:[7,2,-22],el:[21,6,25],ha:[6,3,37]},
+ half:{hip:[0,49,-7],sh:[0,60,23],hd:[0,54,39],kn:[7,27,-1],an:[7,4,0],to:[7,2,8],el:[15,43,22],ha:[5,32,20]}};
+const FULL=[[0,'stand'],[.16,'fold'],[.34,'raise'],[.54,'squat'],[.72,'kneel'],[1,'down']],HALF=[[0,'stand'],[.35,'fold'],[1,'half']];
+function man(p,half){const seq=half?HALF:FULL;let i=0;while(i<seq.length-2&&p>seq[i+1][0])i++;
+ let u=(p-seq[i][0])/(seq[i+1][0]-seq[i][0]);u=u*u*(3-2*u);const A=POSE[seq[i][1]],B=POSE[seq[i+1][1]];
+ const J=(k,s)=>{const a=A[k].map((v,j)=>v+(B[k][j]-v)*u);return [a[0]*(s||1),a[1],a[2]]};
+ const ca=.8,sa=.6,Q=1.5,X=178,Y=530,P=a=>{const d=a[2]*ca-a[0]*sa;return [X+(a[0]*ca+a[2]*sa)*Q,Y-(a[1]*.92+d*.42)*Q,d]};
+ const parts=[],L=(a,b,w,c,z=0,hl)=>{const s=P(a),e=P(b);parts.push([(s[2]+e[2])/2-z,`<path d="M${s[0].toFixed(1)} ${s[1].toFixed(1)}L${e[0].toFixed(1)} ${e[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>${hl?`<path d="M${(s[0]-w*.2).toFixed(1)} ${s[1].toFixed(1)}L${(e[0]-w*.2).toFixed(1)} ${e[1].toFixed(1)}" stroke="${hl}" stroke-width="${w*.34}" stroke-linecap="round"/>`:''}`])};
+ const hip=J('hip'),sh=J('sh'),hd=J('hd'),off=(a,x,y=0,z=0)=>[a[0]+x,a[1]+y,a[2]+z];
+ for(const s of [-1,1]){const k=J('kn',s),a=J('an',s),h=J('ha',s),e=J('el',s),c=s>0?'#dfe0e6':'#f3f2ee';
+  L(off(hip,s*6,-2),k,24,c,0,s<0?'#fff':0);L(k,off(a,0,4),20,c,0,s<0?'#fff':0);L(a,J('to',s),12,'#3a3f4c');
+  L(off(sh,s*12,-3),e,17,s>0?'#dfe0e6':'#f7f6f2',-2);L(e,h,15,s>0?'#dfe0e6':'#f7f6f2',-2);const q=P(h);parts.push([q[2]+2,`<circle cx="${q[0]}" cy="${q[1]}" r="7" fill="#f0b48f"/>`])}
+ const T=[off(hip,-9),off(hip,9),off(sh,13),off(sh,-13)].map(P),poly=T.map(a=>a[0].toFixed(1)+' '+a[1].toFixed(1)).join('L'),h1=P(hip),s1=P(sh);
+ parts.push([(h1[2]+s1[2])/2-3,`<path d="M${poly}Z" fill="#c2382e" stroke="#c2382e" stroke-width="16" stroke-linejoin="round"/><path d="M${T[1].slice(0,2)}L${T[2].slice(0,2)}" stroke="#96241d" stroke-width="13" stroke-linecap="round"/><path d="M${h1[0]} ${h1[1]}L${s1[0]} ${s1[1]}" stroke="#ffd43b" stroke-width="2.500" opacity=".75"/>`]);
+ L(sh,off(hd,0,-6),13,'#f0b48f',-1);const q=P(hd);
+ parts.push([q[2]-hd[1]*.06+1,`<circle cx="${q[0]}" cy="${q[1]}" r="18" fill="#2a1c17"/><path d="M${q[0]-13} ${q[1]-7}Q${q[0]-6} ${q[1]-15} ${q[0]+4} ${q[1]-14}" stroke="#6b4a3c" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M${q[0]-17.500} ${q[1]+1}Q${q[0]} ${q[1]+8} ${q[0]+17.500} ${q[1]-3}" stroke="#fff" stroke-width="5" fill="none"/><ellipse cx="${q[0]+13}" cy="${q[1]+7}" rx="4.500" ry="5.500" fill="#f0b48f"/>`]);
+ const g=P([0,0,(hip[2]+hd[2])/2]);
+ return `<ellipse cx="${g[0]}" cy="${g[1]+3}" rx="${34+Math.abs(hd[2]-hip[2])*.75}" ry="13" fill="#0003"/><g fill="none">${parts.sort((a,b)=>b[0]-a[0]).map(a=>a[1]).join('')}</g>`}
+const mat=`<path d="M106 440H294L316 552H84Z" fill="#dcb965"/>${Array.from({length:9},(_,i)=>`<path d="M${127+i*18.500} 440L${108+i*23} 552" stroke="#c79f49" stroke-width="2"/>`).join('')}<path d="M106 440H294L297 452H103ZM87 540H313L316 552H84Z" fill="#c9241b"/>`;
+const car=(y,s=1,m='norm')=>`<g transform="translate(200 ${y}) scale(${s})"><g id="car"${m==='scare'?' class="shiver"':''}>${front(S.type,S.color,S.name,m)}</g></g>`;
 const fish=`<g><path d="M0 -58V-34" stroke="#fff" stroke-width="4"/><path d="M0 -38C24 -26 22 24 7 62L20 86L0 78L-20 86L-7 62C-22 24 -24 -26 0 -38Z" fill="#c99a56"/><path d="M4 -36C24 -26 22 24 7 62L2 60C10 20 12 -10 4 -36Z" fill="#a4753a"/><path d="M-9 -34Q0 -22 9 -34Q4 -44 0 -44Q-4 -44 -9 -34Z" fill="#5c3517"/><circle cx="-7" cy="-16" r="6" fill="#fff"/><circle cx="-7" cy="-16" r="3" fill="#1d1713"/><path d="M-19 4H18M-20 11H19M-19 18H18" stroke="#fff" stroke-width="4"/><path d="M15 11q22 4 14 34M15 14q12 8 6 30" stroke="#fff" stroke-width="3" fill="none"/></g>`;
-const W4=[[122,190],[278,190],[122,372],[278,372]];
-function topCar(){const c=S.color,s=shade(c),L={sedan:0,suv:8,mini:-14,truck:12}[S.type];
- return `<rect x="-2000" y="-2000" width="4400" height="4000" fill="#8d8f93"/><path d="M44 -400V900M356 -400V900" stroke="#fff" stroke-width="9"/><g id="pud">${W4.map((w,i)=>`<ellipse id="p${i}" cx="${w[0]+(i%2?14:-14)}" cy="${w[1]+6}" rx="0" ry="0" fill="#fbf6e6"/>`).join('')}</g>
- ${W4.map((w,i)=>`<rect x="${w[0]-15}" y="${w[1]-32}" width="30" height="64" rx="9" fill="#1b1b1e"/>`).join('')}
- <path d="M134 ${152-L}Q136 ${116-L} 200 ${112-L}Q264 ${116-L} 266 ${152-L}L270 ${410+L}Q268 ${440+L} 200 ${442+L}Q132 ${440+L} 130 ${410+L}Z" fill="${c}"/><path d="M236 ${117-L}Q264 ${122-L} 266 ${152-L}L270 ${410+L}Q268 ${434+L} 236 ${440+L}Z" fill="${s}"/>
- <path d="M146 226Q200 200 254 226L246 262Q200 248 154 262Z" fill="#23465a"/><rect x="153" y="266" width="94" height="${S.type==='truck'?20:96}" rx="8" fill="${c}"/>${S.type==='truck'?`<rect x="142" y="294" width="116" height="134" fill="#4b4f55"/><path d="M142 326h116M142 360h116M142 394h116" stroke="#6b7078" stroke-width="4"/>`:'<path d="M154 366Q200 378 246 366L252 394Q200 408 148 394Z" fill="#23465a"/>'}
- <ellipse cx="156" cy="${134-L}" rx="13" ry="7" fill="#fff8d8"/><ellipse cx="244" cy="${134-L}" rx="13" ry="7" fill="#fff8d8"/><text x="200" y="${184-L}" font-size="19" text-anchor="middle" fill="${S.color==='#33373d'?'#fff':'#1d1713'}">${esc(S.name||'내 차')}</text>
- ${W4.map((w,i)=>`<g class="wheel" data-i="${i}" tabindex="0" role="button" aria-label="${['왼쪽 앞','오른쪽 앞','왼쪽 뒤','오른쪽 뒤'][i]} 바퀴에 막걸리 붓기" style="cursor:pointer"><rect x="${w[0]-44}" y="${w[1]-50}" width="88" height="100" fill="transparent"/><circle cx="${w[0]}" cy="${w[1]}" r="38" fill="none" stroke="#fff9" stroke-width="7"/><circle id="r${i}" cx="${w[0]}" cy="${w[1]}" r="38" fill="none" stroke="#ffd43b" stroke-width="8" stroke-dasharray="0 239" transform="rotate(-90 ${w[0]} ${w[1]})"/></g>`).join('')}`}
-const kettle=`<path id="stream" d="M-44 -2Q-54 14 -54 40" stroke="#fbf6e6" stroke-width="8" fill="none" stroke-linecap="round" opacity="0"/><path d="M-22 -22Q0 -66 30 -22" stroke="#8d6a1c" stroke-width="6" fill="none"/><path d="M-24 4L-46 -10L-40 -18L-18 -8Z" fill="#c79a2b"/><path d="M-28 -6Q-30 34 -14 34H22Q38 34 36 -6Q34 -22 4 -22Q-26 -22 -28 -6Z" fill="#e3b83f"/><path d="M14 -21Q34 -20 36 -6Q38 34 22 34H12Q28 10 14 -21Z" fill="#b98a22"/><ellipse cx="4" cy="-21" rx="22" ry="6" fill="#c79a2b"/><circle cx="4" cy="-28" r="5" fill="#8d6a1c"/>`;
+const WN=['왼쪽 앞바퀴','오른쪽 앞바퀴','왼쪽 뒷바퀴','오른쪽 뒷바퀴'];
+/* 막걸리: 바퀴 클로즈업. i=바퀴 번호 */
+function wheelScene(i){const c=S.color,hi=mix(c,'#ffffff',.42),lo=mix(c,'#15101c',.3),dk=mix(c,'#15101c',.52),rear=i>1,f=i%2?-1:1;
+ return `<defs><linearGradient id="fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".3" stop-color="${c}"/><stop offset="1" stop-color="${lo}"/></linearGradient><radialGradient id="rim" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#c3cad1"/><stop offset="1" stop-color="#858e97"/></radialGradient><linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".4" stop-color="#e5b93c"/><stop offset="1" stop-color="#96691a"/></linearGradient></defs>
+ <rect x="-2000" y="-2000" width="4400" height="2400" fill="#5fb0c9"/><rect x="-2000" y="392" width="4400" height="1200" fill="#8d8f93"/><rect x="-2000" y="392" width="4400" height="7" fill="#6d6f74"/>
+ <g id="cam"><g transform="translate(190 0) scale(${f} 1)"><path d="M-1500 -60H${rear?150:190}Q${rear?178:250} -40 ${rear?186:262} 60L${rear?190:268} 300Q${rear?190:268} 372 ${rear?170:240} 372H112A112 112 0 0 0 -112 372H-1500Z" fill="url(#fb)"/><path d="M-1500 128H${rear?186:264}" stroke="${hi}" stroke-width="5"/><path d="M-1500 136H${rear?186:264}" stroke="${dk}" stroke-width="3" opacity=".6"/>
+ <path d="M-1500 372H-112A112 112 0 0 1 112 372H${rear?170:240}V350H128A130 130 0 0 0 -128 350H-1500Z" fill="#25262b"/><path d="M-150 -60V350" stroke="${dk}" stroke-width="3"/><rect x="-206" y="158" width="38" height="11" rx="5" fill="${dk}"/>${rear?`<path d="M150 150h38v70h-24q-14 0 -14 -14z" fill="#e0301f"/><path d="M158 158h28v14h-28z" fill="#ff8d7c"/>`:`<path d="M196 160q50 4 70 30v40q-60 4 -70 -30z" fill="#fff6cf" stroke="#1d1713" stroke-width="4"/>`}</g>
+ <ellipse cx="196" cy="428" rx="118" ry="13" fill="#0004"/><g id="pud"><ellipse cx="190" cy="432" rx="0" ry="0" fill="#e4dcc3" id="pd2"/><ellipse cx="190" cy="430" rx="0" ry="0" fill="#fffaf0" id="pd1"/></g>
+ <circle cx="190" cy="334" r="95" fill="#1a1a1d"/><circle cx="190" cy="334" r="89" fill="none" stroke="#35353b" stroke-width="7" stroke-dasharray="13 7"/><circle cx="190" cy="334" r="66" fill="#0f0f12"/><circle cx="190" cy="334" r="61" fill="url(#rim)"/>${[0,72,144,216,288].map(a=>`<path d="M183 286L176 276H204L197 286Z" fill="#4a5058" transform="rotate(${a+36} 190 334)"/>`).join('')}<circle cx="190" cy="334" r="43" fill="#f4f6f7" stroke="#9aa3ab" stroke-width="3"/>
+ <path id="ml" d="M190 247A87 87 0 0 0 128 395" pathLength="1" stroke="#fffaf0" stroke-width="17" fill="none" stroke-dasharray="0 2" stroke-linecap="round" opacity="0"/><path id="mr" d="M190 247A87 87 0 0 1 252 395" pathLength="1" stroke="#fffaf0" stroke-width="17" fill="none" stroke-dasharray="0 2" stroke-linecap="round" opacity="0"/>
+ <g id="face"></g><circle cx="190" cy="334" r="106" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="9"/><circle id="ring" cx="190" cy="334" r="106" fill="none" stroke="#ffd43b" stroke-width="10" pathLength="1" stroke-dasharray="0 2" transform="rotate(-90 190 334)"/></g>
+ <path id="st2" stroke="#e2d8b8" stroke-width="17" fill="none" stroke-linecap="round"/><path id="st1" stroke="#fffaf0" stroke-width="12" fill="none" stroke-linecap="round"/><g id="drops" fill="#fffaf0"></g>
+ <g id="ket">${kettle}</g>
+ <g id="four">${WN.map((_,k)=>`<g transform="translate(${98+k*68} 506)"><circle r="24" fill="${k===i?'#ffd43b':'#1a1a1d'}"/><circle r="17" fill="#1a1a1d"/><circle r="10" fill="${S.pour[k]>=1?'#fffaf0':'#6d747b'}"/>${S.pour[k]>=1?'<path d="M-6 0l4 5l8 -9" stroke="#c9241b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':''}</g>`).join('')}</g>`}
+const kettle=`<path d="M-30 -34C-34 -92 48 -96 46 -34" stroke="#6f4c12" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-26 -88Q8 -104 40 -86" stroke="#3b2418" stroke-width="13" fill="none" stroke-linecap="round" opacity="0"/><path d="M-36 14C-62 10 -66 -22 -86 -36L-76 -46C-54 -34 -50 -14 -34 -12Z" fill="url(#br)" stroke="#8a6119" stroke-width="2"/><path d="M-46 4C-46 -34 -24 -40 8 -40C40 -40 62 -34 62 4C62 40 44 48 8 48C-28 48 -46 40 -46 4Z" fill="url(#br)" stroke="#8a6119" stroke-width="2"/><path d="M-34 -8Q-30 -28 -10 -30" stroke="#fff8d8" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#a8781f" opacity=".5"><ellipse cx="30" cy="8" rx="8" ry="6"/><ellipse cx="10" cy="26" rx="7" ry="5"/><ellipse cx="-16" cy="14" rx="6" ry="5"/><ellipse cx="40" cy="-14" rx="5" ry="4"/></g><ellipse cx="8" cy="-40" rx="34" ry="9" fill="#d3a532" stroke="#8a6119" stroke-width="2"/><path d="M-18 -42Q8 -60 34 -42Z" fill="url(#br)" stroke="#8a6119" stroke-width="2"/><circle cx="8" cy="-57" r="7" fill="#6f4c12"/><text x="10" y="16" font-size="17" text-anchor="middle" fill="#7a1b13">막걸리</text>`;
+const wface=(g,on)=>{const ok=g>=1;return `<ellipse cx="164" cy="344" rx="9" ry="6" fill="#ff5a64" opacity="${.15+g*.8}"/><ellipse cx="216" cy="344" rx="9" ry="6" fill="#ff5a64" opacity="${.15+g*.8}"/>${ok?'<path d="M165 330q8 -11 16 0M199 330q8 -11 16 0" stroke="#1d1713" stroke-width="4.500" fill="none" stroke-linecap="round"/>':`<circle cx="174" cy="326" r="6" fill="#1d1713"/><circle cx="206" cy="326" r="6" fill="#1d1713"/><circle cx="176" cy="323.500" r="2" fill="#fff"/><circle cx="208" cy="323.500" r="2" fill="#fff"/>`}${ok?'<path d="M174 342Q190 366 206 342Z" fill="#8c2a30" stroke="#1d1713" stroke-width="3" stroke-linejoin="round"/>':on?'<ellipse cx="190" cy="350" rx="7" ry="8" fill="#8c2a30" stroke="#1d1713" stroke-width="3"/>':'<path d="M180 347q10 7 20 0" stroke="#1d1713" stroke-width="4" fill="none" stroke-linecap="round"/>'}`};
 const ghost=t=>`<g class="bob"><g id="gh"><path d="M-54 40Q-60 -46 0 -48Q60 -46 54 40Q40 26 27 40Q14 26 0 40Q-14 26 -27 40Q-40 26 -54 40Z" fill="#37275c"/><path d="M12 -47Q60 -42 54 40Q44 30 36 32Q44 -20 12 -47Z" fill="#251a42"/><path d="M-30 -20L-10 -12M30 -20L10 -12" stroke="#ffd43b" stroke-width="5" stroke-linecap="round"/><circle cx="-18" cy="-6" r="5" fill="#fff"/><circle cx="18" cy="-6" r="5" fill="#fff"/><text y="23" font-size="21" text-anchor="middle" fill="#fff">${t}</text></g></g>`;
 
 /* 드래그 */
@@ -181,51 +252,68 @@ function dragger(el,x,y,{move,drop,tap}){let on=false,moved=0,ox,oy,cx=x,cy=y;co
  return {put,get:()=>[cx,cy],held:()=>on}}
 const dragG=(id,label,inner)=>`<g id="${id}" class="drag" tabindex="0" role="button" aria-label="${label}">${inner}</g>`;
 const next=()=>go(S.step+1);
+/* 버튼이나 장면을 누르고 있는 동안 */
+function hold(b,dn,up){for(const e of [b,svg]){e.onpointerdown=v=>{v.preventDefault();b.focus({preventScroll:true});try{e.setPointerCapture(v.pointerId)}catch(_){}dn()};e.onpointerup=e.onpointercancel=e.onlostpointercapture=up;e.oncontextmenu=v=>v.preventDefault()}
+ b.onkeydown=v=>{if(v.key===' '||v.key==='Enter'){v.preventDefault();if(!v.repeat)dn()}};b.onkeyup=up;b.onblur=up}
 const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='go';b.id='next';b.textContent=t;b.onclick=f;panel.append(b);return b};
 
 /* 단계 */
 const STEPS=[
-function intro(){svg.innerHTML=back+banner+car(345,.9)+table(true,true);
+function intro(){svg.innerHTML=back+banner+car(345,.88,'happy')+table(true,true);
  panel.innerHTML='<h1>온라인 자동차 고사</h1><p>친구야, 네 차 고사 지냈어? 1분이면 됩니다.</p>';btn('고사 지내러 가기',()=>{gong();next()})},
-function pick(){const draw=()=>{svg.innerHTML=back+banner+car(450,1.42)};draw();
+function pick(){const draw=()=>{svg.innerHTML=back+banner+car(450,1.38)};draw();
  panel.innerHTML=`<h2>어떤 차를 모시나요?</h2><div class="row" id="ty">${Object.entries(TYPES).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===S.type}">${v.n}</button>`).join('')}</div><div class="row sw" id="co">${COLORS.map(c=>`<button type="button" data-k="${c[0]}" aria-label="${c[1]}" aria-pressed="${c[0]===S.color}" style="--c:${c[0]}"></button>`).join('')}</div><label for="nick">별명<input id="nick" maxlength="7" autocomplete="off" placeholder="예: 붕붕이"></label>`;
  $('nick').value=S.name;$('nick').oninput=e=>{S.name=e.target.value.trim();draw()};
  for(const [id,key] of [['ty','type'],['co','color']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.k;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);draw();pop()};
  btn('이 차로 고사 지내기',next)},
-function feed(){const draw=()=>{svg.innerHTML=back+banner+car(345,.88)+table(S.fed,S.fed)+(S.fed?'':dragG('env','봉투를 돼지 입에 물리기',`<g transform="scale(1.500)">${envelope}</g>`))};draw();
+function feed(){const draw=()=>{svg.innerHTML=back+banner+car(345,.88,S.fed?'happy':'norm')+table(S.fed,S.fed)+(S.fed?'':dragG('env','봉투를 돼지 입에 물리기',`<g transform="scale(1.500)">${envelope}</g>`))};draw();
  panel.innerHTML=`<h2>${S.fed?'돼지가 흐뭇해합니다':'돼지 입에 봉투를 물려 주세요'}</h2><p>${S.fed?'시작이 좋습니다.':'흰 봉투를 돼지 입까지 끌어다 놓으세요. 그냥 눌러도 됩니다.'}</p>`;
  if(S.fed){btn('이제 절할 차례',next);return}
  const done=()=>{S.fed=true;pop();feed();$('pig').firstElementChild.parentNode.classList.remove('hop')};
  const d=dragger($('env'),200,494,{drop:(x,y)=>Math.hypot(x-200,y-362)<66?done():d.put(200,494),tap:done})},
-function bow(){let t0=0,down=false;const draw=()=>{svg.innerHTML=back+banner+car(345,.88)+table(true,true)+mat+person(down)};draw();
- panel.innerHTML='<h2 id="bt"></h2><p id="bp"></p><button type="button" class="go" id="bow">꾹 눌러서 절하기</button>';
- const label=()=>{$('bt').textContent=S.bows<3?`절 세 번, ${S.bows}번 했습니다`:'절을 다 올렸습니다';$('bp').textContent=S.bows<3?'오래 숙일수록 정성이 올라갑니다. 손을 떼면 일어납니다.':'더 하셔도 됩니다. 신령님은 셈이 후하십니다.';if(S.bows>=3&&!$('next')){btn('막걸리 뿌리러 가기',next);$('bow').style.background='#eee7de'}};label();
- const b=$('bow'),dn=e=>{if(down||e.repeat)return;down=true;t0=performance.now();draw();tone(110,.5,.2)},up=()=>{if(!down)return;down=false;const s=(performance.now()-t0)/1000;draw();if(s<.35){$('bp').textContent='너무 빨랐어요. 조금 더 꾹 숙여 주세요.';return}S.held+=Math.min(s,3);S.bows++;gong();label()};
- b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}dn(e)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.oncontextmenu=e=>e.preventDefault();
- b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();dn(e)}};b.onkeyup=up;b.onblur=up},
-function pour(){svg.innerHTML=topCar()+dragG('ket','막걸리 주전자, 누르면 다음 바퀴에 붓기',kettle);
- panel.innerHTML='<h2 id="pt"></h2><p id="pp">주전자를 바퀴 위로 끌고 가면 막걸리가 나옵니다. 바퀴를 눌러도 됩니다.</p>';
- let auto=-1,last=performance.now(),clock=0,did=false;const N=()=>S.pour.filter(v=>v>=1).length;
- const paint=()=>{S.pour.forEach((v,i)=>{$('r'+i).setAttribute('stroke-dasharray',`${v*239} 239`);$('p'+i).setAttribute('rx',v*44);$('p'+i).setAttribute('ry',v*34)});$('pt').textContent=N()<4?`네 바퀴에 막걸리를, ${N()}/4`:'네 바퀴 모두 적셨습니다'};
- const d=dragger($('ket'),200,506,{tap:()=>{auto=S.pour.findIndex(v=>v<1)}});
- for(const w of svg.querySelectorAll('.wheel')){const f=()=>{auto=+w.dataset.i};w.onclick=f;w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
- const finish=()=>{if(did)return;did=true;gong();$('pp').textContent='바퀴가 얼큰합니다. 운전자는 물론 마시면 안 됩니다.';btn('북어 매달러 가기',next)};
- const loop=t=>{const dt=Math.min((t-last)/1000,.05);last=t;let [x,y]=d.get();
-  if(d.held())auto=-1;else if(auto>=0){const g=[W4[auto][0]+54,W4[auto][1]-38];x+=(g[0]-x)*.16;y+=(g[1]-y)*.16;d.put(x,y);if(S.pour[auto]>=1)auto=-1}
-  const i=W4.findIndex(w=>Math.hypot(x-54-w[0],y+38-w[1])<44),go=i>=0&&(d.held()||auto>=0);$('stream').setAttribute('opacity',go?1:0);
-  if(go&&S.pour[i]<1){const was=N();S.pour[i]=Math.min(1,S.pour[i]+dt/.9);clock+=dt;if(clock>.13){clock=0;tone(300+S.pour[i]*260+Math.random()*60,.09,.09)}if(N()>was)pop();paint();if(N()===4)finish()}
-  raf=requestAnimationFrame(loop)};paint();if(N()===4)finish();raf=requestAnimationFrame(loop)},
-function hang(){const hook=[200,330];svg.innerHTML=back+banner+car(460,1.42)+(S.fish?`<g transform="translate(${hook[0]} ${hook[1]+58})"><g class="swing">${fish}</g></g>`:`<circle cx="${hook[0]}" cy="${hook[1]+30}" r="40" fill="#ffd43b55" stroke="#ffd43b" stroke-width="5" stroke-dasharray="10 8"/>`+dragG('fi','북어를 차 앞에 매달기',`<rect x="-46" y="-62" width="92" height="152" fill="transparent"/>${fish}`));
- panel.innerHTML=`<h2>${S.fish?'북어가 두 눈 뜨고 지킵니다':'명주실 감은 북어를 매달아 주세요'}</h2><p>${S.fish?'액운은 북어 눈을 피해 다닌다고 합니다.':'노란 동그라미까지 끌어다 놓으세요. 그냥 눌러도 됩니다.'}</p>`;
+function bow(){let p=0,down=false,hit=false,wait=false,at=0,last=performance.now(),half=S.bows===2;
+ svg.innerHTML=back+banner+car(345,.88,'pray')+table(true,true)+mat+'<g id="fx"></g><g id="man"></g>';
+ panel.innerHTML='<h2 id="bt"></h2><p id="bp"></p><button type="button" class="go gauge" id="bow"></button>';const b=$('bow');
+ const label=()=>{half=S.bows===2;if(S.bows>=3){$('bt').textContent='두 번 반, 절을 다 올렸습니다';$('bp').textContent='신령님이 고개를 끄덕이십니다.';b.hidden=true;if(!$('next'))btn('막걸리 뿌리러 가기',next);return}
+  $('bt').textContent=['첫 번째 큰절','두 번째 큰절','마지막은 반절'][S.bows];$('bp').textContent=half?'허리만 깊이 숙입니다. 꾹 눌러 주세요.':'이마가 땅에 닿을 때까지 꾹 누르세요. 오래 숙일수록 정성이 올라갑니다.';b.textContent=half?'꾹 눌러서 반절하기':'꾹 눌러서 큰절하기'};label();
+ hold(b,()=>{if(S.bows>=3||wait)return;down=true;$('bp').textContent=half?'허리를 깊이 숙이는 중입니다.':'손을 모으고, 무릎 꿇고, 이마까지.'},()=>{if(!down)return;down=false;if(hit){wait=true;S.held+=Math.min((performance.now()-at)/1000,3)}else $('bp').textContent=half?'조금만 더 숙여 주세요.':'아직 이마가 안 닿았어요. 끝까지 꾹 눌러 주세요.'});
+ const draw=()=>{$('man').innerHTML=man(p,half);$('car').setAttribute('transform',`translate(0 ${(p*5).toFixed(1)}) scale(1 ${(1-p*.045).toFixed(3)})`);$('pig').firstElementChild&&$('pig').setAttribute('transform',`translate(200 ${(372+Math.sin(p*3.14)*-3).toFixed(1)})`);b.style.setProperty('--g',(p*100).toFixed(1)+'%')};draw();
+ const loop=t=>{const dt=Math.min((t-last)/1000,.05);last=t;const q=p;
+  p=down?Math.min(1,p+dt/(half?.8:1.5)):Math.max(0,p-dt/(half?.7:1.15));
+  if(p>=1&&!hit){hit=true;at=t;gong();$('bp').textContent=half?'좋습니다. 손을 떼면 일어납니다.':'이마가 닿았습니다. 손을 떼면 일어납니다.';$('fx').innerHTML=half?'':'<ellipse class="wave" cx="222" cy="506" rx="26" ry="10"/><ellipse class="wave w2" cx="222" cy="506" rx="26" ry="10"/>'}
+  if(p<=0&&hit){hit=wait=false;$('fx').innerHTML='';S.bows++;label();pop()}
+  if(p!==q)draw();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)},
+function pour(){let i=S.pour.findIndex(v=>v<1),down=false,tilt=0,last=performance.now(),clock=0,ds=[],lock=false,face='';
+ panel.innerHTML='<h2 id="pt"></h2><p id="pp"></p><button type="button" class="go gauge" id="po">꾹 눌러서 막걸리 붓기</button>';const b=$('po');
+ const paint=()=>{const g=S.pour[i];for(const k of ['ml','mr']){const e=$(k);e.setAttribute('opacity',g>.02?1:0);e.setAttribute('stroke-dasharray',`${Math.min(1,g*1.25)} 2`)}
+  $('pd1').setAttribute('rx',g*122);$('pd1').setAttribute('ry',g*15);$('pd2').setAttribute('rx',g*134);$('pd2').setAttribute('ry',g*19);$('ring').setAttribute('stroke-dasharray',`${g} 2`);b.style.setProperty('--g',g*100+'%');
+  const f=wface(g,down&&!lock);if(f!==face){$('face').innerHTML=f;face=f}if(g<1)b.textContent=g>0?`꾹 누르고 계세요 ${Math.floor(g*100)}%`:'꾹 눌러서 막걸리 붓기'};
+ const show=()=>{face='';svg.innerHTML=wheelScene(i);if(i)$('cam').classList.add('slide');$('pt').textContent=`${WN[i]}에 막걸리를`;$('pp').textContent='게이지가 가득 찰 때까지 누르고 계세요. 손을 떼면 멈춥니다.';ds=[];paint()};
+ const fin=()=>{$('pt').textContent='네 바퀴 모두 얼큰합니다';$('pp').textContent='막걸리는 바퀴만 마셨습니다. 운전자는 절대 안 됩니다.';b.hidden=true;btn('북어 매달러 가기',next)};
+ if(i<0){i=3;show();lock=true;fin()}else show();
+ hold(b,()=>{if(!lock)down=true},()=>{down=false});
+ const loop=t=>{const dt=Math.min((t-last)/1000,.05);last=t;const on=down&&!lock;tilt+=((on?1:0)-tilt)*Math.min(1,dt*9);
+  const a=-tilt*34,kx=318-tilt*16,ky=150+Math.sin(t/420)*3*(1-tilt)+tilt*8;$('ket').setAttribute('transform',`translate(${kx.toFixed(1)} ${ky.toFixed(1)}) scale(1.12) rotate(${a.toFixed(1)})`);
+  const r=a*Math.PI/180,tx=kx+1.12*(-82*Math.cos(r)+41*Math.sin(r)),ty=ky+1.12*(-82*Math.sin(r)-41*Math.cos(r)),flow=on&&tilt>.75;
+  if(flow){const w=Math.sin(t/60)*2.500,d=`M${tx.toFixed(1)} ${ty.toFixed(1)}C${(tx-18).toFixed(1)} ${(ty+8).toFixed(1)} ${(192+w).toFixed(1)} ${(ty+30).toFixed(1)} ${(190+w/2).toFixed(1)} 246`;$('st1').setAttribute('d',d);$('st2').setAttribute('d',d);
+   if(ds.length<22)ds.push({x:190,y:244,vx:(Math.random()-.5)*190,vy:-60-Math.random()*130,r:2+Math.random()*3.500});
+   S.pour[i]=Math.min(1,S.pour[i]+dt/1.8);clock+=dt;if(clock>.12){clock=0;tone(260+S.pour[i]*300+Math.random()*70,.1,.09)}paint();
+   if(S.pour[i]>=1){lock=true;down=false;pop();paint();b.textContent='가득 찼습니다';if(i===3){gong();svg.querySelector('#four').outerHTML='';fin()}else timer=setTimeout(()=>{i=S.pour.findIndex(v=>v<1);show();lock=false},850)}}
+  else{$('st1').setAttribute('d','');$('st2').setAttribute('d','');if(!lock)paint()}
+  ds=ds.filter(o=>{o.vy+=620*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;return o.y<430});$('drops').innerHTML=ds.map(o=>`<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${o.r.toFixed(1)}"/>`).join('');
+  raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)},
+function hang(){const M=MIR[S.type],hook=[200+(M[0]-2)*1.36,455+(M[1]+8)*1.36],K=.86,put=`translate(${hook[0]} ${hook[1]+58*K})`;
+ svg.innerHTML=back+banner+car(455,1.36,S.fish?'happy':'norm')+(S.fish?`<g transform="${put}"><g class="swing"><g transform="scale(${K})">${fish}</g></g></g>`:`<circle cx="${hook[0]}" cy="${hook[1]}" r="30" fill="#ffd43b55" stroke="#ffd43b" stroke-width="5" stroke-dasharray="10 8"/>`+dragG('fi','북어를 사이드미러에 매달기',`<rect x="-46" y="-62" width="92" height="152" fill="transparent"/>${fish}`));
+ panel.innerHTML=`<h2>${S.fish?'북어가 두 눈 뜨고 지킵니다':'차 손에 북어를 걸어 주세요'}</h2><p>${S.fish?'액운은 북어 눈을 피해 다닌다고 합니다.':'명주실 감은 북어를 사이드미러까지 끌어다 놓으세요. 그냥 눌러도 됩니다.'}</p>`;
  if(S.fish){btn('마지막, 액운 쫓기',next);return}
- const done=()=>{S.fish=true;pop();hang()};const d=dragger($('fi'),334,455,{drop:(x,y)=>Math.hypot(x-hook[0],y-hook[1]-40)<80?done():d.put(334,455),tap:done})},
-function wish(){const draw=()=>{const g=S.wish<0?'액운':WISH[S.wish].g;svg.innerHTML=back+car(500,1.3)+`<g transform="translate(200 185) scale(1.350)">${ghost(g)}</g>`};draw();
+ const done=()=>{S.fish=true;pop();hang()};const d=dragger($('fi'),92,468,{drop:(x,y)=>Math.hypot(x-hook[0],y-30-hook[1])<85?done():d.put(92,468),tap:done})},
+function wish(){const draw=()=>{const g=S.wish<0?'액운':WISH[S.wish].g;svg.innerHTML=back+car(500,1.3,'scare')+`<g transform="translate(200 185) scale(1.350)">${ghost(g)}</g>`};draw();
  panel.innerHTML=`<h2>올해 꼭 막고 싶은 액운은?</h2><div id="wishes">${WISH.map((w,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.wish}">${w.k}</button>`).join('')}</div>`;panel.querySelector('#wishes').className='row';
  const b=btn('썩 물렀거라!',()=>{if(busy)return;busy=true;gong();$('gh').classList.add('away');timer=setTimeout(()=>{busy=false;next()},1150)});b.disabled=S.wish<0;b.style.opacity=S.wish<0?.45:1;
  $('wishes').onclick=e=>{const x=e.target.closest('button');if(!x||busy)return;S.wish=+x.dataset.i;for(const c of $('wishes').children)c.setAttribute('aria-pressed',c===x);draw();pop();b.disabled=false;b.style.opacity=1}}];
 
 /* 부적 */
-const score=()=>Math.min(100,Math.round(70+S.held*4));
+const score=()=>Math.min(100,Math.round(74+S.held*6));
 const img=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
 async function charm(){const w=720,h=1120,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),W=WISH[S.wish],nm=S.name||'내 차';
  const D='"East Sea Dokdo","Black Han Sans",cursive',B='"Black Han Sans",sans-serif';
@@ -237,22 +325,24 @@ async function charm(){const w=720,h=1120,c=document.createElement('canvas');c.w
  for(const d of [-1,1]){g.moveTo(w/2+d*26,170);g.lineTo(w/2+d*110,170);g.lineTo(w/2+d*110,228);g.lineTo(w/2+d*170,228);g.lineTo(w/2+d*170,150);g.lineTo(w/2+d*230,150);g.lineTo(w/2+d*230,300);
   g.moveTo(w/2+d*270,360);for(let y=360;y<790;y+=54)g.quadraticCurveTo(w/2+d*(270-50),y+27,w/2+d*270,y+54)}g.stroke();
  g.font='250px '+D;g.fillText('무사고',w/2,440);
- let s=`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="420" viewBox="-140 -200 280 210">${front(S.type,S.color,nm)}</svg>`;
- try{const i=await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace(/<text[^]*?<\/text>/,'')));g.drawImage(i,w/2-210,470,420,315);g.fillStyle='#1d1713';g.font='23px '+B;g.fillText(nm,w/2,470+315*(200-23.500)/210)}catch(e){}
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="420" viewBox="-140 -200 280 210">${front(S.type,S.color,nm,'happy')}</svg>`;
+ try{const i=await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace(/<text[^]*?<\/text>/,'')));g.drawImage(i,w/2-210,470,420,315);g.fillStyle='#1d1713';g.font='23px '+B;g.fillText(nm,w/2,470+315*(205.5+PLATE[S.type])/210)}catch(e){}
  g.fillStyle='#c9241b';let z=118;g.font=z+'px '+D;while(g.measureText(W.t).width>560)g.font=(z-=4)+'px '+D;g.fillText(W.t,w/2,898);
  g.fillRect(110,932,500,66);g.fillStyle='#ffd43b';g.font='36px '+B;g.fillText(`정성 ${score()}점`,w/2,978);
  g.fillStyle='#1d1713';g.font='26px '+B;g.fillText('고사는 마음이, 기록은 파인뷰가',w/2,1042);
- $('charm').src=c.toDataURL('image/png');$('charm').alt=`${nm}의 무사고 부적. ${W.t}, 정성 ${score()}점`;c.toBlob(b=>{charmBlob=b},'image/png')}
+ $('charm').src=$('charm2').src=c.toDataURL('image/png');$('charm').alt=`${nm}의 무사고 부적. ${W.t}, 정성 ${score()}점`;c.toBlob(b=>{charmBlob=b},'image/png')}
 function end(){const p=score(),W=WISH[S.wish],nm=S.name||'내 차';$('game').hidden=true;$('end').hidden=false;scrollTo(0,0);
  $('rank').textContent=p>=95?'신령님이 감동하셨습니다':p>=84?'돼지머리가 흐뭇해합니다':'속전속결, 그래도 통했습니다';
  $('say').textContent=`${nm}의 액운이 물러갔습니다. 정성 ${p}점.`;
- $('feat').innerHTML=`<b>${W.f}</b> ${W.d}`;$('note').textContent='저장 버튼을 누르거나 부적을 길게 눌러 저장하세요.';$('rank').focus({preventScroll:true});charm()}
-function go(n){cancelAnimationFrame(raf);clearTimeout(timer);busy=false;S.step=n;if(n>=STEPS.length){end();return}$('end').hidden=true;$('game').hidden=false;$('dots').innerHTML=STEPS.map((_,i)=>`<li class="${i<=n?'on':''}"></li>`).join('');STEPS[n]()}
+ $('feat').innerHTML=`<b>${W.f}</b> ${W.d}`;$('note').textContent='';$('rank').focus({preventScroll:true});charm()}
+function go(n){cancelAnimationFrame(raf);clearTimeout(timer);busy=false;S.step=n;svg.onpointerdown=svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=svg.oncontextmenu=null;if(n>=STEPS.length){end();return}$('end').hidden=true;$('game').hidden=false;$('dots').innerHTML=STEPS.map((_,i)=>`<li class="${i<=n?'on':''}"></li>`).join('');STEPS[n]()}
 
 $('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'소리 꺼짐':'소리 켜짐';e.target.setAttribute('aria-pressed',muted)};
+$('zoom').onclick=()=>$('big').showModal();$('bx').onclick=()=>$('big').close();$('big').onclick=e=>{if(e.target===$('big'))$('big').close()};
 $('again').onclick=()=>{S=init();charmBlob=null;go(1)};
 $('copy').onclick=async()=>{const t=`우리 ${S.name||'차'} 고사 지냈다! "${WISH[S.wish].t}" 부적 받음. 정성 ${score()}점. 네 차도 1분이면 돼.`;try{await navigator.clipboard.writeText(t);$('note').textContent='복사했습니다. 부적 이미지와 함께 붙여 넣으세요.'}catch(e){$('note').textContent=t}};
-$('save').hidden=false;$('save').onclick=()=>{if(!charmBlob)return;const u=URL.createObjectURL(charmBlob),a=document.createElement('a');a.href=u;a.download='musago-charm.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);$('note').textContent='저장이 안 되면 부적을 길게 눌러 저장하세요.'};
+const saved=ok=>{$('note').textContent=ok?'부적을 저장했습니다.':'저장이 안 되면 부적을 눌러 크게 연 뒤 길게 눌러 저장하세요.'};
+{$('save').hidden=false;$('save').onclick=()=>{if(!charmBlob)return;const u=URL.createObjectURL(charmBlob),a=document.createElement('a');a.href=u;a.download='musago-charm.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);saved(0)}}
 go(0);
 }
 </script>
