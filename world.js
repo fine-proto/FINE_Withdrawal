@@ -64,7 +64,7 @@ function makeCar(type) {
   const s = CAR[type], G = new THREE.Group(), { L, W } = s, b = .17, R = .4, wz = L - .88;
   const paint = new THREE.MeshStandardMaterial({ roughness: .32, metalness: .04 }), deep = new THREE.MeshStandardMaterial({ roughness: .5 }), glass = mat('#1f4558', .12, .1), trim = mat('#26272c', .6);
   const f = L - b, y0 = .27 + b, h = s.hood - b, be = s.belt - b, sh = new THREE.Shape(), ar = R + .06 + b;
-  sh.moveTo(-f, y0); sh.lineTo(-wz - ar, y0); sh.absarc(-wz, .4, ar, Math.PI, 0, true); sh.lineTo(wz - ar, y0); sh.absarc(wz, .4, ar, Math.PI, 0, true); sh.lineTo(f, y0);
+  const aw = Math.asin((y0 - .4) / ar), ax = ar * Math.cos(aw); sh.moveTo(-f, y0); sh.lineTo(-wz - ax, y0); sh.absarc(-wz, .4, ar, Math.PI - aw, aw, true); sh.lineTo(wz - ax, y0); sh.absarc(wz, .4, ar, Math.PI - aw, aw, true); sh.lineTo(f, y0);
   sh.lineTo(f, h - .2); sh.quadraticCurveTo(f, h - .02, f - .3, h); sh.lineTo(s.cf, be); sh.lineTo(-f + .3, be); sh.quadraticCurveTo(-f, be, -f, be - .3); sh.closePath();
   mesh(slab(sh, W, b), paint, 0, 0, 0, G);
   // 지붕과 창문
@@ -77,14 +77,13 @@ function makeCar(type) {
     const H = len * .74, w = cw * .82; mesh(pad(w, H, .03, .12), glass, 0, 0, 0, P);
     const gl = new THREE.MeshBasicMaterial({ color: '#cdeaf2', transparent: true, opacity: .3 }), a = mesh(new THREE.PlaneGeometry(.09, H * .82), gl, -w * .24, 0, .021, P), k = mesh(new THREE.PlaneGeometry(.04, H * .82), gl, -w * .24 + .11, 0, .021, P); a.rotation.z = k.rotation.z = -.35; a.castShadow = k.castShadow = false; return [P, H];
   };
-  const [wp, wh] = pane(s.cf, s.rf, 1); pane(s.cr, s.rr, -1);
+  const [wp, wh] = pane(s.cf, s.rf, 1); pane(s.cr, s.cr + (s.rr - .06 - s.cr) * (yt - yb) / (yt - .12 - yb), -1);
   mesh(pad(.3, .14, .1, .05), '#111114', 0, wh / 2 - .06, .06, wp); const lens = cyl('#4d6a80', -.05, wh / 2 - .06, .115, .042, .03, wp); lens.rotation.x = Math.PI / 2; blob(new THREE.MeshBasicMaterial({ color: '#ff6a13' }), .08, wh / 2 - .06, .11, .018, .018, .01, wp);
   const ya = s.belt + .03, yc = yt - .03, zf = y => lerp(s.cf, s.rf, (y - yb) / (yt - yb)) - .04, zr = y => lerp(s.cr, s.rr, (y - yb) / (yt - yb)) + .04, mid = (s.rf + s.rr) / 2;
   for (const k of [-1, 1]) for (const [p, q] of [[mid + .05, 0], [mid - .05, 1]]) { const w = new THREE.Shape(), B = .05; w.moveTo(p + (q ? -B : B), ya + B); w.lineTo(p + (q ? -B : B), yc - B); w.lineTo(q ? zr(yc) + B : zf(yc) - B, yc - B); w.lineTo(q ? zr(ya) + B : zf(ya) - B, ya + B); w.closePath(); const g = slab(w, .13, B, 3); mesh(g, glass, k * (cw / 2 - .053), 0, 0, G); }
   // 범퍼, 문, 손잡이, 등
   mesh(pad(W * .93, .2, .2, .09), type === 'suv' || type === 'truck' ? trim : deep, 0, .39, L - .02, G); mesh(pad(W * .93, .2, .2, .09), trim, 0, .39, -L + .02, G);
   for (const k of [-1, 1]) {
-    cube(deep, k * (W / 2 + .001), (s.belt + .4) / 2 + .02, mid, .008, s.belt - .52, .018, G);
     mesh(pad(.2, .05, .05, .02), deep, k * (W / 2 + .012), s.belt - .2, mid + .32, G).rotation.y = Math.PI / 2;
     mesh(pad(.24, .15, .06, .05), mat('#e0301f', .3), k * (W / 2 - .3), s.belt - .28, -L, G);
     const mz = s.cf - .1, M = blob(paint, k * (W / 2 + .2), s.belt + .1, mz, .15, .115, .08, G); M.name = k > 0 ? 'mirror' : ''; blob(glass, k * (W / 2 + .2), s.belt + .1, mz - .035, .12, .085, .05, G); const st = cyl(trim, k * (W / 2 + .04), s.belt + .03, mz, .03, .24, G); st.rotation.z = k * 1.15;
@@ -130,8 +129,8 @@ function drawMouth(g, w, h, m, s) {
   if (!s) return; const M = s.mw / .65 * (w / 2), cx = w / 2, y = 88;
   if (s.cheek || m === 'happy') { g.fillStyle = m === 'happy' ? '#ff6f78cc' : '#ff6f7888'; for (const k of [-1, 1]) { g.beginPath(); g.ellipse(cx + k * (M + 46), y + 26, 27, 17, 0, 0, 7); g.fill(); } }
   if (m === 'scare') { g.strokeStyle = INK; g.lineWidth = 15; g.beginPath(); g.moveTo(cx - 54, y + 30); for (let i = 0; i < 4; i++)g.quadraticCurveTo(cx - 54 + 27 * i + 13, y + (i % 2 ? 58 : 2), cx - 54 + 27 * (i + 1), y + 30); g.stroke(); return; }
-  const d = m === 'happy' ? 74 : m === 'pray' ? 24 : 52; g.beginPath(); g.moveTo(cx - M, y); g.quadraticCurveTo(cx, y + d * .45, cx + M, y); g.quadraticCurveTo(cx + M * .8, y + d * 1.25, cx, y + d * 1.3); g.quadraticCurveTo(cx - M * .8, y + d * 1.25, cx - M, y); g.closePath();
-  g.fillStyle = '#3a1518'; g.fill(); g.save(); g.clip(); g.fillStyle = '#f0656d'; g.beginPath(); g.ellipse(cx, y + d * 1.35, M * .62, d * .5, 0, 0, 7); g.fill(); if (!s.cheek) { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(cx - M, y - 4); g.quadraticCurveTo(cx, y + d * .45, cx + M, y - 4); g.lineTo(cx + M, y + 10); g.quadraticCurveTo(cx, y + d * .45 + 26, cx - M, y + 10); g.fill(); } g.restore(); g.strokeStyle = INK; g.lineWidth = 9; g.stroke();
+  const d = m === 'happy' ? 74 : m === 'pray' ? 24 : 52; const lips = () => { g.beginPath(); g.moveTo(cx - M, y); g.quadraticCurveTo(cx, y + d * .45, cx + M, y); g.quadraticCurveTo(cx + M * .8, y + d * 1.25, cx, y + d * 1.3); g.quadraticCurveTo(cx - M * .8, y + d * 1.25, cx - M, y); g.closePath(); }; lips();
+  g.fillStyle = '#3a1518'; g.fill(); g.save(); g.clip(); g.fillStyle = '#f0656d'; g.beginPath(); g.ellipse(cx, y + d * 1.35, M * .62, d * .5, 0, 0, 7); g.fill(); if (!s.cheek) { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(cx - M, y - 4); g.quadraticCurveTo(cx, y + d * .45, cx + M, y - 4); g.lineTo(cx + M, y + 10); g.quadraticCurveTo(cx, y + d * .45 + 26, cx - M, y + 10); g.fill(); } g.restore(); if (s.cheek) lips(); g.strokeStyle = INK; g.lineWidth = 9; g.stroke();
 }
 function hubFace(g, w, h, v = 0, on = 0) {
   g.fillStyle = '#f6f7f8'; g.fillRect(0, 0, w, h); g.fillStyle = `rgba(255,80,92,${.2 + v * .75})`; for (const k of [-1, 1]) { g.beginPath(); g.ellipse(96 + k * 54, 110, 19, 13, 0, 0, 7); g.fill(); }
