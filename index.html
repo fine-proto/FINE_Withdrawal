@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>온라인 자동차 고사</title>
+<meta name="description" content="1분이면 끝나는 온라인 자동차 고사. 절하고, 막걸리 뿌리고, 무사고 부적을 받아 가세요.">
+<meta property="og:title" content="온라인 자동차 고사">
+<meta property="og:description" content="친구야, 네 차 고사 지냈어? 1분이면 됩니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=East+Sea+Dokdo&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--sky:#2b7da8;--ink:#1d1713;--paper:#fff;--fire:#ff6a13;--charm:#ffd43b;--red:#c9241b;--lot:#8d8f93}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;cursor:pointer;border-radius:12px;padding:10px 18px;background:#eee7de}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #1665d8;outline-offset:2px}
+.go{background:var(--fire);font-weight:600;font-size:18px;width:100%;min-height:56px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#game{height:100%;min-height:540px;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#stage text{font-family:"Black Han Sans",sans-serif}
+#bar{position:absolute;z-index:2;inset:12px 16px auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#dots{display:flex;gap:6px;padding:0;margin:0;list-style:none}
+#dots li{width:18px;height:6px;border-radius:3px;background:#ffffff70}
+#dots li.on{background:var(--charm)}
+#mute{min-height:44px;padding:6px 14px;background:#0f3c55;color:#fff;font-size:14px}
+#panel{background:var(--paper);padding:20px max(16px,calc(50vw - 260px)) 22px;display:grid;gap:12px}
+#panel h1,#panel h2{font-size:clamp(26px,7vw,34px)}
+#panel p{color:#4b423b}
+.drag{cursor:grab}.drag.held{cursor:grabbing}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{flex:1 1 72px}
+.row button[aria-pressed=true]{background:var(--charm);font-weight:600;box-shadow:inset 0 0 0 2px var(--ink)}
+.sw button{flex:0 0 44px;min-height:44px;width:44px;padding:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px #0003}
+.sw button[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+#wishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#wishes button{padding:8px 10px}
+label{display:flex;align-items:center;gap:10px;font-weight:600}
+label input{flex:1;height:48px;border:2px solid #cfc5ba;border-radius:12px;padding:0 14px;background:#fff;font-weight:400}
+#bow{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@keyframes hang{0%{transform:rotate(26deg)}25%{transform:rotate(-18deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
+.swing{animation:hang 1.6s ease-out;transform-box:fill-box;transform-origin:50% 0}
+@keyframes flick{50%{transform:scaleY(1.18)}}
+.fl{animation:flick .5s infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.bob{animation:bob 1.8s ease-in-out infinite}
+@keyframes away{to{transform:translate(260px,-420px) rotate(200deg) scale(.3);opacity:0}}
+.away{animation:away 1.1s ease-in forwards}
+@keyframes hop{40%{transform:translateY(-12px)}}
+.hop{animation:hop .45s ease-out}
+</style>
+<main id="game">
+  <div id="stage">
+    <div id="bar"><ol id="dots" aria-label="진행 단계"></ol><button id="mute" type="button" aria-pressed="false">소리 켜짐</button></div>
+    <svg id="svg" viewBox="0 0 400 560" preserveAspectRatio="xMidYMax meet" role="group" aria-label="고사 장면"></svg>
+  </div>
+  <section id="panel" aria-live="polite"><h1>온라인 자동차 고사</h1><p>1분이면 됩니다. 올 한 해 무사고를 빌어 드립니다.</p></section>
+</main>
+
+<style>
+#end{background:var(--red);min-height:100%}
+#end .top{padding:28px max(16px,calc(50vw - 400px)) 36px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,5vw,48px);align-items:center;color:#fff}
+#charm{width:100%;display:block;box-shadow:0 14px 0 #8f130d;transform:rotate(-1.5deg)}
+#end h2{font-size:clamp(32px,8vw,50px)}
+#say{font-size:18px;margin:12px 0 20px}
+#acts{display:grid;gap:10px}
+#acts button{width:100%}
+#acts .go{color:var(--ink)}#acts button:not(.go){background:#fff;color:var(--ink)}
+#note{min-height:1.6em;margin-top:8px;font-size:15px}
+#fine{background:#fff;padding:34px max(16px,calc(50vw - 400px)) 40px;display:grid;gap:10px}
+#fine h2{font-size:clamp(28px,6vw,40px)}
+#feat{font-size:18px}#feat b{background:var(--charm);padding:2px 8px}
+#fine small{font-size:13px;color:#5d534b}
+#fine a{display:inline-flex;align-items:center;min-height:48px;color:#a83c00;font-weight:600}
+@media(max-width:620px){#end .top{grid-template-columns:minmax(0,1fr)}#charm{max-width:290px;margin:auto}}
+</style>
+<main id="end" hidden>
+  <div class="top">
+    <img id="charm" alt="무사고 부적">
+    <div><h2 id="rank" tabindex="-1"></h2><p id="say"></p>
+      <div id="acts"><button class="go" id="save" type="button" hidden>부적 저장하기</button><button id="copy" type="button">단톡방에 보낼 문구 복사</button><button id="again" type="button">다른 차도 고사 지내기</button></div>
+      <p id="note" role="status">저장 버튼을 누르거나 부적을 길게 눌러 저장하세요.</p></div>
+  </div>
+  <div id="fine"><h2>고사는 마음이, 기록은 파인뷰가</h2><p id="feat"></p><a href="https://www.youtube.com/@FINEDRIVENavi">파인뷰 채널에서 기능 보기</a><small>재미로 즐기는 콘텐츠입니다. 부적이 있어도 안전운전하세요. 입력한 별명은 어디에도 전송되지 않습니다. 기능은 모델에 따라 다를 수 있습니다. 내부 검토용 시안.</small></div>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),svg=$('svg'),panel=$('panel');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TYPES={sedan:{n:'세단',w:216,b:74,r:58,rw:140},suv:{n:'SUV',w:222,b:92,r:66,rw:166},mini:{n:'경차',w:176,b:78,r:68,rw:132},truck:{n:'트럭',w:206,b:84,r:84,rw:176}};
+const COLORS=[['#f4f4f1','흰색'],['#33373d','검정'],['#9aa4ad','은색'],['#d8342b','빨강'],['#2f5fc4','파랑'],['#f2b51d','노랑']];
+const WISH=[
+ {k:'문콕·수리비',g:'수리비',t:'수리비 폭탄 퇴치',f:'AI 예상 수리비',d:'그래도 긁혔다면, 놀라기 전에 예상 수리비부터 확인하세요.'},
+ {k:'억울한 사고',g:'억울함',t:'억울한 사고 퇴치',f:'AI 사고 영상 분석',d:'그래도 사고가 났다면, 영상 속 경위를 AI가 정리해 드립니다.'},
+ {k:'정비 깜빡',g:'깜빡',t:'정비 깜빡 퇴치',f:'내 차 관리',d:'엔진오일 언제 갈았더라? 신령님 대신 내 차 관리가 챙깁니다.'},
+ {k:'출발하자마자 쿵',g:'쿵',t:'출발 직후 쿵 퇴치',f:'퀵부팅',d:'시동 걸고 기다릴 틈 없이, 빠르게 녹화를 시작합니다.'},
+ {k:'당황해서 얼음',g:'얼음',t:'당황 얼음 퇴치',f:'퀵버튼',d:'머리가 하얘지는 순간에는 버튼 하나면 됩니다.'},
+ {k:'새는 기름값',g:'기름값',t:'새는 기름값 퇴치',f:'운행기록',d:'언제 얼마나 달렸는지, 운행기록에 다 남아 있습니다.'}];
+const init=()=>({step:0,type:'sedan',color:'#f4f4f1',name:'',fed:false,bows:0,held:0,pour:[0,0,0,0],fish:false,wish:-1});
+let S=init(),busy=false,muted=false,ac=null,raf=0,timer=0,charmBlob=null;
+
+/* 소리 */
+function tone(f,d,v=.25,type='sine'){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const gong=()=>[98,147,203,291].forEach((f,i)=>tone(f,2.4-i*.4,.22/(i+1)));
+const pop=()=>{tone(520,.12,.2,'triangle');setTimeout(()=>tone(780,.16,.2,'triangle'),90)};
+
+/* 그림 */
+const dark=c=>c==='#33373d'?'#1d2024':`color-mix(in srgb,${c} 76%,#1a1020)`;
+function shade(c){const n=parseInt(c.slice(1),16),f=v=>Math.round(v*.76).toString(16).padStart(2,'0');return '#'+f(n>>16)+f(n>>8&255)+f(n&255)}
+function front(t,c,name){ // 바닥 중심이 0,0
+ const {w,b,r,rw}=TYPES[t],h=w/2,y=-18-b,top=y-r,s=shade(c),k=rw/2;
+ return `<ellipse cx="6" cy="2" rx="${h+14}" ry="10" fill="#0003"/>
+ <rect x="${-h+8}" y="-44" width="36" height="46" rx="9" fill="#1b1b1e"/><rect x="${h-44}" y="-44" width="36" height="46" rx="9" fill="#1b1b1e"/>
+ <path d="M${-h+16} ${y+10}Q${-k-4} ${top} ${-k+16} ${top}H${k-16}Q${k+4} ${top} ${h-16} ${y+10}Z" fill="${c}"/>
+ <path d="M${-h+30} ${y+4}Q${-k+8} ${top+10} ${-k+22} ${top+9}H${k-22}Q${k-8} ${top+10} ${h-30} ${y+4}Z" fill="#23465a"/>
+ <path d="M${-h+44} ${y+4}L${-k+34} ${top+9}H-14L-46 ${y+4}Z" fill="#6fa9c0" opacity=".55"/>
+ <rect x="-13" y="${top+9}" width="26" height="15" rx="3" fill="#111"/><circle cx="-3" cy="${top+17}" r="4.5" fill="#3c4c5c"/><circle cx="7" cy="${top+15}" r="2" fill="#ff6a13"/>
+ <rect x="${-h-12}" y="${y-8}" width="26" height="17" rx="7" fill="${s}"/><rect x="${h-14}" y="${y-8}" width="26" height="17" rx="7" fill="${s}"/>
+ <path d="M${-h} ${y+24}Q${-h} ${y} ${-h+26} ${y}H${h-26}Q${h} ${y} ${h} ${y+24}V-26Q${h} -14 ${h-14} -14H${-h+14}Q${-h} -14 ${-h} -26Z" fill="${c}"/>
+ <path d="M${-h} -40H${h}V-26Q${h} -14 ${h-14} -14H${-h+14}Q${-h} -14 ${-h} -26Z" fill="${s}"/>
+ <path d="M${-h+30} ${y+7}H${h-30}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+ ${[-1,1].map(d=>`<ellipse cx="${d*(h-30)}" cy="${y+30}" rx="21" ry="14" fill="#fff8d8" stroke="#1d1713" stroke-width="3"/><circle cx="${d*(h-32)}" cy="${y+31}" r="7" fill="#1d1713"/><circle cx="${d*(h-32)+2.5}" cy="${y+28}" r="2.4" fill="#fff"/>`).join('')}
+ <path d="M-34 ${y+24}Q0 ${y+44} 34 ${y+24}L28 ${y+36}Q0 ${y+50} -28 ${y+36}Z" fill="#1d1713"/>
+ <rect x="-46" y="-40" width="92" height="22" rx="4" fill="#fff" stroke="#1d1713" stroke-width="2"/><text x="0" y="-23.5" font-size="15" text-anchor="middle" fill="#1d1713" font-family="Black Han Sans,sans-serif">${esc(name||'내 차')}</text>`}
+const peak=(x,w,h,c,e)=>`<path d="M${x-w} 262C${x-w*.55} 250 ${x-w*.42} ${262-h} ${x} ${262-h}C${x+w*.42} ${262-h} ${x+w*.55} 250 ${x+w} 262Z" fill="${c}" stroke="${e}" stroke-width="3"/><path d="M${x} ${268-h}C${x+w*.4} ${268-h} ${x+w*.5} 250 ${x+w*.92} 260L${x+w*.3} 262C${x+w*.2} ${262-h*.4} ${x+w*.18} ${262-h*.8} ${x} ${268-h}Z" fill="#0b3b4a" opacity=".28"/>`;
+const pine=(x,s)=>`<g transform="translate(${x} 262) scale(${s})"><path d="M-5 0Q4 -45 -4 -96L7 -96Q12 -45 9 0Z" fill="#9c3f22"/>${[[-20,-88,34],[24,-100,32],[0,-118,34],[28,-66,24]].map(a=>`<ellipse cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="14" fill="#17664f"/><path d="M${a[0]-a[2]*.7} ${a[1]-5}Q${a[0]} ${a[1]-16} ${a[0]+a[2]*.7} ${a[1]-5}" stroke="#4fae7d" stroke-width="3" fill="none"/>`).join('')}</g>`;
+const waves=Array.from({length:48},(_,i)=>{const x=-900+i*46;return `<path d="M${x-23} 276a23 21 0 0 1 46 0" fill="#1c6f94" stroke="#fff" stroke-width="2.5"/><path d="M${x-12} 276a12 11 0 0 1 24 0" fill="#e9f6f7"/>`}).join('');
+const back=`<rect x="-2000" y="-2000" width="4400" height="2300" fill="#2b7da8"/><rect x="-2000" y="60" width="4400" height="210" fill="#5fb0c9"/><path d="M-2000 60Q-900 90 200 60T2400 60V90H-2000Z" fill="#2b7da8"/>
+ <circle cx="66" cy="92" r="33" fill="#e0301f"/><circle cx="334" cy="92" r="28" fill="#fdfcf4"/>
+ ${[-760,-420,820,1160].map(x=>peak(x,190,120,'#3f9a8a','#d8efe0')).join('')}${peak(-120,170,130,'#2f8b86','#d8efe0')}${peak(520,170,130,'#2f8b86','#d8efe0')}
+ ${peak(60,120,104,'#57ac84','#eaf7e4')}${peak(340,120,104,'#57ac84','#eaf7e4')}${peak(200,140,146,'#2f8b86','#eaf7e4')}
+ ${waves}<rect x="-2000" y="274" width="4400" height="1200" fill="#8d8f93"/><rect x="-2000" y="274" width="4400" height="8" fill="#6d6f74"/>
+ ${[-860,-540,-220,40,360,620,940,1260].map((x,i)=>i==3||i==4?'':`<path d="M${x} 296L${x-(200-x)*.12} 420" stroke="#fff" stroke-width="7"/>`).join('')}
+ <path d="M52 296L18 440M348 296L382 440" stroke="#fff" stroke-width="7"/>${pine(6,1)}${pine(398,.95)}`;
+const banner=`<g transform="translate(0 -16)"><path d="M8 146H392" stroke="#3b2418" stroke-width="2"/><path d="M40 142Q200 152 360 142V178Q200 188 40 178Z" fill="#fff"/><path d="M40 142Q200 152 360 142V148Q200 158 40 148Z" fill="#c9241b"/><text x="200" y="175" text-anchor="middle" font-size="20" fill="#1d1713"><tspan fill="#c9241b">경</tspan>  2027 무사고 기원  <tspan fill="#c9241b">축</tspan></text></g>`;
+const pig=(happy,env)=>`<g id="pig" transform="translate(200 372)"><path d="M-40 -58L-50 -82Q-28 -82 -20 -68ZM40 -58L50 -82Q28 -82 20 -68Z" fill="#ef8f96"/><ellipse cy="-36" rx="48" ry="38" fill="#f9b4b5"/><path d="M14 -72A48 38 0 0 1 10 1.200A60 60 0 0 0 14 -72Z" fill="#ef9a9e"/>
+ ${happy?'<path d="M-30 -44q8 -10 16 0M14 -44q8 -10 16 0" stroke="#1d1713" stroke-width="3.500" fill="none" stroke-linecap="round"/>':'<path d="M-30 -45h15M15 -45h15" stroke="#1d1713" stroke-width="3.500" stroke-linecap="round"/>'}
+ <ellipse cy="-30" rx="19" ry="13" fill="#ef8f96"/><circle cx="-7" cy="-30" r="3.400" fill="#8c3a42"/><circle cx="7" cy="-30" r="3.400" fill="#8c3a42"/>
+ <path d="M-20 -13Q0 ${happy?4:-4} 20 -13" stroke="#8c3a42" stroke-width="3.500" fill="none" stroke-linecap="round"/><ellipse cx="-34" cy="-26" rx="7" ry="4.500" fill="#f4777f"/><ellipse cx="34" cy="-26" rx="7" ry="4.500" fill="#f4777f"/>
+ ${env?'<g transform="translate(0 -4) rotate(-6)">'+envelope+'</g>':''}</g>`;
+const envelope=`<rect x="-30" y="-14" width="60" height="28" rx="2" fill="#fff" stroke="#b9aea3" stroke-width="1.500"/><path d="M-30 -14L-18 0L-30 14Z" fill="#e9e2da"/><text x="5" y="6" font-size="15" text-anchor="middle" fill="#c9241b">무사고</text>`;
+const candle=x=>`<g transform="translate(${x} 372)"><rect x="-10" y="-8" width="20" height="8" rx="2" fill="#c79a2b"/><rect x="-5" y="-50" width="10" height="43" fill="#fff"/><path class="fl" d="M0 -72Q9 -58 0 -51Q-9 -58 0 -72Z" fill="#ffb01f"/></g>`;
+const table=(happy,env)=>`<path d="M62 432l-10 6M338 432l10 6" stroke="#0004" stroke-width="8"/><path d="M58 392v44M342 392v44" stroke="#651711" stroke-width="12"/><path d="M44 358H356L372 386H28Z" fill="#a3281d"/><rect x="28" y="386" width="344" height="18" fill="#7a1b13"/>
+ ${candle(56)}${candle(344)}<g transform="translate(108 374)"><rect x="-26" y="-34" width="52" height="34" rx="3" fill="#7d3a35"/><path d="M-26 -25h52M-26 -15h52M-26 -6h52" stroke="#f3e3da" stroke-width="4"/></g>
+ <g transform="translate(292 374)"><ellipse rx="28" ry="7" fill="#e8dccb"/>${[[-13,-13,'#d9361f'],[13,-13,'#d9361f'],[0,-32,'#f0b429']].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="14" fill="${a[2]}"/><path d="M${a[0]-7} ${a[1]-6}q4 -5 8 -4" stroke="#fff" stroke-width="2.500" fill="none"/>`).join('')}</g>${pig(happy,env)}`;
+const person=down=>down?`<g><ellipse cx="200" cy="546" rx="64" ry="8" fill="#0003"/><ellipse cx="200" cy="488" rx="22" ry="17" fill="#2a1c17"/><path d="M170 498Q134 484 142 470M230 498Q266 484 258 470" stroke="#264a7f" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M146 540Q144 488 200 486Q256 488 254 540Z" fill="#2f5fa8"/><path d="M200 486Q256 488 254 540H222Q230 504 200 486Z" fill="#224783"/><ellipse cx="178" cy="542" rx="14" ry="9" fill="#f5f1ea"/><ellipse cx="222" cy="542" rx="14" ry="9" fill="#f5f1ea"/></g>`
+ :`<g><ellipse cx="200" cy="550" rx="40" ry="7" fill="#0003"/><path d="M184 500V546M216 500V546" stroke="#39322d" stroke-width="20"/><path d="M166 464Q166 442 200 442Q234 442 234 464L238 512H162Z" fill="#2f5fa8"/><path d="M212 443Q234 445 234 464L238 512H216Z" fill="#224783"/><circle cx="200" cy="424" r="20" fill="#2a1c17"/><circle cx="180" cy="428" r="4" fill="#efb893"/><circle cx="220" cy="428" r="4" fill="#efb893"/></g>`;
+const mat=`<path d="M112 452H288L312 556H88Z" fill="#dcb965"/><path d="M112 452H288L291 463H109ZM91 544H309L312 556H88Z" fill="#c9241b"/>`;
+const car=(y,s=1,x=200)=>`<g id="car" transform="translate(${x} ${y}) scale(${s})">${front(S.type,S.color,S.name)}</g>`;
+const fish=`<g><path d="M0 -58V-34" stroke="#fff" stroke-width="4"/><path d="M0 -38C24 -26 22 24 7 62L20 86L0 78L-20 86L-7 62C-22 24 -24 -26 0 -38Z" fill="#c99a56"/><path d="M4 -36C24 -26 22 24 7 62L2 60C10 20 12 -10 4 -36Z" fill="#a4753a"/><path d="M-9 -34Q0 -22 9 -34Q4 -44 0 -44Q-4 -44 -9 -34Z" fill="#5c3517"/><circle cx="-7" cy="-16" r="6" fill="#fff"/><circle cx="-7" cy="-16" r="3" fill="#1d1713"/><path d="M-19 4H18M-20 11H19M-19 18H18" stroke="#fff" stroke-width="4"/><path d="M15 11q22 4 14 34M15 14q12 8 6 30" stroke="#fff" stroke-width="3" fill="none"/></g>`;
+const W4=[[122,190],[278,190],[122,372],[278,372]];
+function topCar(){const c=S.color,s=shade(c),L={sedan:0,suv:8,mini:-14,truck:12}[S.type];
+ return `<rect x="-2000" y="-2000" width="4400" height="4000" fill="#8d8f93"/><path d="M44 -400V900M356 -400V900" stroke="#fff" stroke-width="9"/><g id="pud">${W4.map((w,i)=>`<ellipse id="p${i}" cx="${w[0]+(i%2?14:-14)}" cy="${w[1]+6}" rx="0" ry="0" fill="#fbf6e6"/>`).join('')}</g>
+ ${W4.map((w,i)=>`<rect x="${w[0]-15}" y="${w[1]-32}" width="30" height="64" rx="9" fill="#1b1b1e"/>`).join('')}
+ <path d="M134 ${152-L}Q136 ${116-L} 200 ${112-L}Q264 ${116-L} 266 ${152-L}L270 ${410+L}Q268 ${440+L} 200 ${442+L}Q132 ${440+L} 130 ${410+L}Z" fill="${c}"/><path d="M236 ${117-L}Q264 ${122-L} 266 ${152-L}L270 ${410+L}Q268 ${434+L} 236 ${440+L}Z" fill="${s}"/>
+ <path d="M146 226Q200 200 254 226L246 262Q200 248 154 262Z" fill="#23465a"/><rect x="153" y="266" width="94" height="${S.type==='truck'?20:96}" rx="8" fill="${c}"/>${S.type==='truck'?`<rect x="142" y="294" width="116" height="134" fill="#4b4f55"/><path d="M142 326h116M142 360h116M142 394h116" stroke="#6b7078" stroke-width="4"/>`:'<path d="M154 366Q200 378 246 366L252 394Q200 408 148 394Z" fill="#23465a"/>'}
+ <ellipse cx="156" cy="${134-L}" rx="13" ry="7" fill="#fff8d8"/><ellipse cx="244" cy="${134-L}" rx="13" ry="7" fill="#fff8d8"/><text x="200" y="${184-L}" font-size="19" text-anchor="middle" fill="${S.color==='#33373d'?'#fff':'#1d1713'}">${esc(S.name||'내 차')}</text>
+ ${W4.map((w,i)=>`<g class="wheel" data-i="${i}" tabindex="0" role="button" aria-label="${['왼쪽 앞','오른쪽 앞','왼쪽 뒤','오른쪽 뒤'][i]} 바퀴에 막걸리 붓기" style="cursor:pointer"><rect x="${w[0]-44}" y="${w[1]-50}" width="88" height="100" fill="transparent"/><circle cx="${w[0]}" cy="${w[1]}" r="38" fill="none" stroke="#fff9" stroke-width="7"/><circle id="r${i}" cx="${w[0]}" cy="${w[1]}" r="38" fill="none" stroke="#ffd43b" stroke-width="8" stroke-dasharray="0 239" transform="rotate(-90 ${w[0]} ${w[1]})"/></g>`).join('')}`}
+const kettle=`<path id="stream" d="M-44 -2Q-54 14 -54 40" stroke="#fbf6e6" stroke-width="8" fill="none" stroke-linecap="round" opacity="0"/><path d="M-22 -22Q0 -66 30 -22" stroke="#8d6a1c" stroke-width="6" fill="none"/><path d="M-24 4L-46 -10L-40 -18L-18 -8Z" fill="#c79a2b"/><path d="M-28 -6Q-30 34 -14 34H22Q38 34 36 -6Q34 -22 4 -22Q-26 -22 -28 -6Z" fill="#e3b83f"/><path d="M14 -21Q34 -20 36 -6Q38 34 22 34H12Q28 10 14 -21Z" fill="#b98a22"/><ellipse cx="4" cy="-21" rx="22" ry="6" fill="#c79a2b"/><circle cx="4" cy="-28" r="5" fill="#8d6a1c"/>`;
+const ghost=t=>`<g class="bob"><g id="gh"><path d="M-54 40Q-60 -46 0 -48Q60 -46 54 40Q40 26 27 40Q14 26 0 40Q-14 26 -27 40Q-40 26 -54 40Z" fill="#37275c"/><path d="M12 -47Q60 -42 54 40Q44 30 36 32Q44 -20 12 -47Z" fill="#251a42"/><path d="M-30 -20L-10 -12M30 -20L10 -12" stroke="#ffd43b" stroke-width="5" stroke-linecap="round"/><circle cx="-18" cy="-6" r="5" fill="#fff"/><circle cx="18" cy="-6" r="5" fill="#fff"/><text y="23" font-size="21" text-anchor="middle" fill="#fff">${t}</text></g></g>`;
+
+/* 드래그 */
+const pt=e=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [p.x,p.y]};
+function dragger(el,x,y,{move,drop,tap}){let on=false,moved=0,ox,oy,cx=x,cy=y;const put=(a,b)=>{cx=a;cy=b;el.setAttribute('transform',`translate(${a} ${b})`)};put(x,y);
+ el.addEventListener('pointerdown',e=>{if(busy)return;on=true;moved=0;const p=pt(e);ox=cx-p[0];oy=cy-p[1];el.classList.add('held');try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e);moved+=Math.abs(p[0]+ox-cx)+Math.abs(p[1]+oy-cy);put(p[0]+ox,p[1]+oy);move&&move(cx,cy)});
+ const up=()=>{if(!on)return;on=false;el.classList.remove('held');moved<8?tap&&tap():drop&&drop(cx,cy)};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap&&tap()}});
+ return {put,get:()=>[cx,cy],held:()=>on}}
+const dragG=(id,label,inner)=>`<g id="${id}" class="drag" tabindex="0" role="button" aria-label="${label}">${inner}</g>`;
+const next=()=>go(S.step+1);
+const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='go';b.id='next';b.textContent=t;b.onclick=f;panel.append(b);return b};
+
+/* 단계 */
+const STEPS=[
+function intro(){svg.innerHTML=back+banner+car(345,.9)+table(true,true);
+ panel.innerHTML='<h1>온라인 자동차 고사</h1><p>친구야, 네 차 고사 지냈어? 1분이면 됩니다.</p>';btn('고사 지내러 가기',()=>{gong();next()})},
+function pick(){const draw=()=>{svg.innerHTML=back+banner+car(450,1.42)};draw();
+ panel.innerHTML=`<h2>어떤 차를 모시나요?</h2><div class="row" id="ty">${Object.entries(TYPES).map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${k===S.type}">${v.n}</button>`).join('')}</div><div class="row sw" id="co">${COLORS.map(c=>`<button type="button" data-k="${c[0]}" aria-label="${c[1]}" aria-pressed="${c[0]===S.color}" style="--c:${c[0]}"></button>`).join('')}</div><label for="nick">별명<input id="nick" maxlength="7" autocomplete="off" placeholder="예: 붕붕이"></label>`;
+ $('nick').value=S.name;$('nick').oninput=e=>{S.name=e.target.value.trim();draw()};
+ for(const [id,key] of [['ty','type'],['co','color']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.k;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);draw();pop()};
+ btn('이 차로 고사 지내기',next)},
+function feed(){const draw=()=>{svg.innerHTML=back+banner+car(345,.88)+table(S.fed,S.fed)+(S.fed?'':dragG('env','봉투를 돼지 입에 물리기',`<g transform="scale(1.500)">${envelope}</g>`))};draw();
+ panel.innerHTML=`<h2>${S.fed?'돼지가 흐뭇해합니다':'돼지 입에 봉투를 물려 주세요'}</h2><p>${S.fed?'시작이 좋습니다.':'흰 봉투를 돼지 입까지 끌어다 놓으세요. 그냥 눌러도 됩니다.'}</p>`;
+ if(S.fed){btn('이제 절할 차례',next);return}
+ const done=()=>{S.fed=true;pop();feed();$('pig').firstElementChild.parentNode.classList.remove('hop')};
+ const d=dragger($('env'),200,494,{drop:(x,y)=>Math.hypot(x-200,y-362)<66?done():d.put(200,494),tap:done})},
+function bow(){let t0=0,down=false;const draw=()=>{svg.innerHTML=back+banner+car(345,.88)+table(true,true)+mat+person(down)};draw();
+ panel.innerHTML='<h2 id="bt"></h2><p id="bp"></p><button type="button" class="go" id="bow">꾹 눌러서 절하기</button>';
+ const label=()=>{$('bt').textContent=S.bows<3?`절 세 번, ${S.bows}번 했습니다`:'절을 다 올렸습니다';$('bp').textContent=S.bows<3?'오래 숙일수록 정성이 올라갑니다. 손을 떼면 일어납니다.':'더 하셔도 됩니다. 신령님은 셈이 후하십니다.';if(S.bows>=3&&!$('next')){btn('막걸리 뿌리러 가기',next);$('bow').style.background='#eee7de'}};label();
+ const b=$('bow'),dn=e=>{if(down||e.repeat)return;down=true;t0=performance.now();draw();tone(110,.5,.2)},up=()=>{if(!down)return;down=false;const s=(performance.now()-t0)/1000;draw();if(s<.35){$('bp').textContent='너무 빨랐어요. 조금 더 꾹 숙여 주세요.';return}S.held+=Math.min(s,3);S.bows++;gong();label()};
+ b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}dn(e)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.oncontextmenu=e=>e.preventDefault();
+ b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();dn(e)}};b.onkeyup=up;b.onblur=up},
+function pour(){svg.innerHTML=topCar()+dragG('ket','막걸리 주전자, 누르면 다음 바퀴에 붓기',kettle);
+ panel.innerHTML='<h2 id="pt"></h2><p id="pp">주전자를 바퀴 위로 끌고 가면 막걸리가 나옵니다. 바퀴를 눌러도 됩니다.</p>';
+ let auto=-1,last=performance.now(),clock=0,did=false;const N=()=>S.pour.filter(v=>v>=1).length;
+ const paint=()=>{S.pour.forEach((v,i)=>{$('r'+i).setAttribute('stroke-dasharray',`${v*239} 239`);$('p'+i).setAttribute('rx',v*44);$('p'+i).setAttribute('ry',v*34)});$('pt').textContent=N()<4?`네 바퀴에 막걸리를, ${N()}/4`:'네 바퀴 모두 적셨습니다'};
+ const d=dragger($('ket'),200,506,{tap:()=>{auto=S.pour.findIndex(v=>v<1)}});
+ for(const w of svg.querySelectorAll('.wheel')){const f=()=>{auto=+w.dataset.i};w.onclick=f;w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}}
+ const finish=()=>{if(did)return;did=true;gong();$('pp').textContent='바퀴가 얼큰합니다. 운전자는 물론 마시면 안 됩니다.';btn('북어 매달러 가기',next)};
+ const loop=t=>{const dt=Math.min((t-last)/1000,.05);last=t;let [x,y]=d.get();
+  if(d.held())auto=-1;else if(auto>=0){const g=[W4[auto][0]+54,W4[auto][1]-38];x+=(g[0]-x)*.16;y+=(g[1]-y)*.16;d.put(x,y);if(S.pour[auto]>=1)auto=-1}
+  const i=W4.findIndex(w=>Math.hypot(x-54-w[0],y+38-w[1])<44),go=i>=0&&(d.held()||auto>=0);$('stream').setAttribute('opacity',go?1:0);
+  if(go&&S.pour[i]<1){const was=N();S.pour[i]=Math.min(1,S.pour[i]+dt/.9);clock+=dt;if(clock>.13){clock=0;tone(300+S.pour[i]*260+Math.random()*60,.09,.09)}if(N()>was)pop();paint();if(N()===4)finish()}
+  raf=requestAnimationFrame(loop)};paint();if(N()===4)finish();raf=requestAnimationFrame(loop)},
+function hang(){const hook=[200,330];svg.innerHTML=back+banner+car(460,1.42)+(S.fish?`<g transform="translate(${hook[0]} ${hook[1]+58})"><g class="swing">${fish}</g></g>`:`<circle cx="${hook[0]}" cy="${hook[1]+30}" r="40" fill="#ffd43b55" stroke="#ffd43b" stroke-width="5" stroke-dasharray="10 8"/>`+dragG('fi','북어를 차 앞에 매달기',`<rect x="-46" y="-62" width="92" height="152" fill="transparent"/>${fish}`));
+ panel.innerHTML=`<h2>${S.fish?'북어가 두 눈 뜨고 지킵니다':'명주실 감은 북어를 매달아 주세요'}</h2><p>${S.fish?'액운은 북어 눈을 피해 다닌다고 합니다.':'노란 동그라미까지 끌어다 놓으세요. 그냥 눌러도 됩니다.'}</p>`;
+ if(S.fish){btn('마지막, 액운 쫓기',next);return}
+ const done=()=>{S.fish=true;pop();hang()};const d=dragger($('fi'),334,455,{drop:(x,y)=>Math.hypot(x-hook[0],y-hook[1]-40)<80?done():d.put(334,455),tap:done})},
+function wish(){const draw=()=>{const g=S.wish<0?'액운':WISH[S.wish].g;svg.innerHTML=back+car(500,1.3)+`<g transform="translate(200 185) scale(1.350)">${ghost(g)}</g>`};draw();
+ panel.innerHTML=`<h2>올해 꼭 막고 싶은 액운은?</h2><div id="wishes">${WISH.map((w,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.wish}">${w.k}</button>`).join('')}</div>`;panel.querySelector('#wishes').className='row';
+ const b=btn('썩 물렀거라!',()=>{if(busy)return;busy=true;gong();$('gh').classList.add('away');timer=setTimeout(()=>{busy=false;next()},1150)});b.disabled=S.wish<0;b.style.opacity=S.wish<0?.45:1;
+ $('wishes').onclick=e=>{const x=e.target.closest('button');if(!x||busy)return;S.wish=+x.dataset.i;for(const c of $('wishes').children)c.setAttribute('aria-pressed',c===x);draw();pop();b.disabled=false;b.style.opacity=1}}];
+
+/* 부적 */
+const score=()=>Math.min(100,Math.round(70+S.held*4));
+const img=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
+async function charm(){const w=720,h=1120,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),W=WISH[S.wish],nm=S.name||'내 차';
+ const D='"East Sea Dokdo","Black Han Sans",cursive',B='"Black Han Sans",sans-serif';
+ try{await Promise.race([Promise.all([document.fonts.load('90px "East Sea Dokdo"','무사고'+W.t),document.fonts.load('40px "Black Han Sans"',nm+'정성점파인뷰2027정미년고사는마음이기록은가'+score())]),new Promise(r=>setTimeout(r,3000))])}catch(e){}
+ g.fillStyle='#ffd43b';g.fillRect(0,0,w,h);g.fillStyle='#f3bd22';for(let i=0;i<46;i++)g.fillRect(0,i*25+(i*7%11),w,1.500);
+ g.strokeStyle=g.fillStyle='#c9241b';g.lineCap=g.lineJoin='round';g.lineWidth=12;g.strokeRect(30,30,w-60,h-60);g.lineWidth=4;g.strokeRect(50,50,w-100,h-100);
+ g.textAlign='center';g.font='34px '+B;g.fillText('2027 정미년',w/2,112);
+ g.lineWidth=11;g.beginPath();g.arc(w/2,170,26,0,7);g.moveTo(w/2,196);g.lineTo(w/2,228);
+ for(const d of [-1,1]){g.moveTo(w/2+d*26,170);g.lineTo(w/2+d*110,170);g.lineTo(w/2+d*110,228);g.lineTo(w/2+d*170,228);g.lineTo(w/2+d*170,150);g.lineTo(w/2+d*230,150);g.lineTo(w/2+d*230,300);
+  g.moveTo(w/2+d*270,360);for(let y=360;y<790;y+=54)g.quadraticCurveTo(w/2+d*(270-50),y+27,w/2+d*270,y+54)}g.stroke();
+ g.font='250px '+D;g.fillText('무사고',w/2,440);
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="420" viewBox="-140 -200 280 210">${front(S.type,S.color,nm)}</svg>`;
+ try{const i=await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace(/<text[^]*?<\/text>/,'')));g.drawImage(i,w/2-210,470,420,315);g.fillStyle='#1d1713';g.font='23px '+B;g.fillText(nm,w/2,470+315*(200-23.500)/210)}catch(e){}
+ g.fillStyle='#c9241b';let z=118;g.font=z+'px '+D;while(g.measureText(W.t).width>560)g.font=(z-=4)+'px '+D;g.fillText(W.t,w/2,898);
+ g.fillRect(110,932,500,66);g.fillStyle='#ffd43b';g.font='36px '+B;g.fillText(`정성 ${score()}점`,w/2,978);
+ g.fillStyle='#1d1713';g.font='26px '+B;g.fillText('고사는 마음이, 기록은 파인뷰가',w/2,1042);
+ $('charm').src=c.toDataURL('image/png');$('charm').alt=`${nm}의 무사고 부적. ${W.t}, 정성 ${score()}점`;c.toBlob(b=>{charmBlob=b},'image/png')}
+function end(){const p=score(),W=WISH[S.wish],nm=S.name||'내 차';$('game').hidden=true;$('end').hidden=false;scrollTo(0,0);
+ $('rank').textContent=p>=95?'신령님이 감동하셨습니다':p>=84?'돼지머리가 흐뭇해합니다':'속전속결, 그래도 통했습니다';
+ $('say').textContent=`${nm}의 액운이 물러갔습니다. 정성 ${p}점.`;
+ $('feat').innerHTML=`<b>${W.f}</b> ${W.d}`;$('note').textContent='저장 버튼을 누르거나 부적을 길게 눌러 저장하세요.';$('rank').focus({preventScroll:true});charm()}
+function go(n){cancelAnimationFrame(raf);clearTimeout(timer);busy=false;S.step=n;if(n>=STEPS.length){end();return}$('end').hidden=true;$('game').hidden=false;$('dots').innerHTML=STEPS.map((_,i)=>`<li class="${i<=n?'on':''}"></li>`).join('');STEPS[n]()}
+
+$('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'소리 꺼짐':'소리 켜짐';e.target.setAttribute('aria-pressed',muted)};
+$('again').onclick=()=>{S=init();charmBlob=null;go(1)};
+$('copy').onclick=async()=>{const t=`우리 ${S.name||'차'} 고사 지냈다! "${WISH[S.wish].t}" 부적 받음. 정성 ${score()}점. 네 차도 1분이면 돼.`;try{await navigator.clipboard.writeText(t);$('note').textContent='복사했습니다. 부적 이미지와 함께 붙여 넣으세요.'}catch(e){$('note').textContent=t}};
+$('save').hidden=false;$('save').onclick=()=>{if(!charmBlob)return;const u=URL.createObjectURL(charmBlob),a=document.createElement('a');a.href=u;a.download='musago-charm.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);$('note').textContent='저장이 안 되면 부적을 길게 눌러 저장하세요.'};
+go(0);
+}
+</script>
+</body>
+</html>
