@@ -203,7 +203,7 @@ function kettle() { // 사람 크기 단위(U). 주둥이는 +z, 손잡이는 �
   const G = new THREE.Group(), br = mat('#e2b43c', .32, .15), dk = mat('#a5761f', .4, .1), K = new THREE.Group(); G.add(K); K.position.y = -23;
   const p = [[0, -11], [9, -11], [13, -8], [15, -1], [14, 5], [10, 10], [6.5, 11.5], [0, 11.5]].map(a => new THREE.Vector2(...a)); mesh(new THREE.LatheGeometry(new THREE.SplineCurve(p).getPoints(26), 30), br, 0, 0, 0, K);
   const c = new THREE.CatmullRomCurve3([V3(0, -2, 11), V3(0, 1, 18), V3(0, 8, 22), V3(0, 12, 27)]); mesh(new THREE.TubeGeometry(c, 14, 3, 12), br, 0, 0, 0, K); const tip = new THREE.Object3D(); tip.position.set(0, 12, 28); K.add(tip);
-  mesh(new THREE.TorusGeometry(7.6, 1.2, 8, 26), dk, 0, 10.6, 0, K).rotation.x = Math.PI / 2; blob(dk, 0, 13.6, 0, 2.6, 2.4, 2.6, K); const h = mesh(new THREE.TorusGeometry(12.5, 1.6, 10, 26, Math.PI), dk, 0, 8, 0, K); h.rotation.y = Math.PI / 2; h.scale.y = 1.2; G.userData.tip = tip; return G;
+  mesh(new THREE.TorusGeometry(7.6, 1.2, 8, 26), dk, 0, 10.6, 0, K).rotation.x = Math.PI / 2; blob(dk, 0, 13.6, 0, 2.6, 2.4, 2.6, K); const h = mesh(new THREE.TorusGeometry(12.5, 1.6, 10, 26, Math.PI), dk, 0, 8, 0, K); h.rotation.y = Math.PI / 2; h.scale.y = 1.2; G.userData = { tip, K }; return G;
 }
 function dryFish() { // 고리(원점)에 매달린 북어, 길이 약 .75m
   const G = new THREE.Group(), b = mat('#c99a56', .8), d = mat('#a4753a', .8), w = mat('#fff', .8); cyl(w, 0, -.05, 0, .008, .1, G); blob(b, 0, -.34, 0, .095, .27, .075, G); blob(d, 0, -.13, .012, .055, .05, .05, G); blob('#4b2a12', 0, -.095, .025, .032, .022, .035, G);

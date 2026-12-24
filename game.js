@@ -7,7 +7,7 @@ const WISH = [
   { k: '억울한 사고', g: '억울함', t: '억울한 사고 퇴치', f: 'AI 사고 영상 분석', d: '그래도 사고가 났다면, 영상 속 경위를 AI가 정리해 드립니다.' },
   { k: '정비 깜빡', g: '깜빡', t: '정비 깜빡 퇴치', f: '내 차 관리', d: '엔진오일 언제 갈았더라? 신령님 대신 내 차 관리가 챙깁니다.' },
   { k: '출발하자마자 쿵', g: '쿵', t: '출발 직후 쿵 퇴치', f: '퀵부팅', d: '시동 걸고 기다릴 틈 없이, 빠르게 녹화를 시작합니다.' },
-  { k: '당황해서 얼음', g: '얼음', t: '당황 얼음 퇴치', f: '퀵버튼', d: '머리가 하얘지는 순간에는 버튼 하나면 됩니다.' },
+  { k: '도로 위 무법자', g: '무법자', t: '도로 무법자 퇴치', f: '퀵버튼', d: '그래도 만났다면, 맞서지 말고 퀵버튼. 한 번 눌러 그 순간을 녹화하세요.' },
   { k: '새는 기름값', g: '기름값', t: '새는 기름값 퇴치', f: '운행기록', d: '언제 얼마나 달렸는지, 운행기록에 다 남아 있습니다.' }];
 /* 운세: 좋은 말만. 문장, 간식, 자리, 노래를 따로 섞어서 결과마다 달라짐 */
 const SITE = 'https://fine-proto.github.io/FINE_Withdrawal/', QR = '1fd80be7f.1043c9c41.1748e085d.17416665d.175d96a5d.105250841.1fd55557f.c15900.fe30a731.19112776d.7fe05854.3a0d789d.187e445a8.e2defa0b.1cde2d0f2.1e2b3cacc.10d0cc5b1.11b873a6d.19c160df6.8967a7e.1351f26aa.1f0bdb401.17711949e.14affbe5e.16fd187f3.1d42d17.1fdaa5356.105d53b1c.17552b5f9.1751b7b99.175f6dc68.105238b94.1fcd987a2'; // 주소를 옮기면 둘 다 바꿔야 함
@@ -136,7 +136,7 @@ function bow() {
   };
 },
 function pour() {
-  mood = 'happy'; const W = car.userData.s.W, spot = i => { const w = car.userData.wheels[ORDER[i]]; return { w, x: w.x * (W / 2 + .9), z: w.z, ry: -w.x * Math.PI / 2 }; };
+  mood = 'happy'; const W = car.userData.s.W, spot = i => { const w = car.userData.wheels[ORDER[i]]; return { w, x: w.x * (W / 2 + 1.06), z: w.z, ry: -w.x * Math.PI / 2 }; };
   let i = S.pour.findIndex(v => v < 1), down = false, busy = false, tilt = 0, clock = 0; const all = i < 0; if (all) i = 3;
   say('', ''); const b = btn('', null, 'po'); b.classList.add('gauge');
   const view = () => { const s = spot(i); shot([s.w.x * (W / 2 + 1.75), 1.7, s.z + 3.9], [s.w.x * (W / 2 + .22), .86, s.z]); };
@@ -147,7 +147,7 @@ function pour() {
   hold(b, () => { down = true; }, () => { down = false; });
   act = (dt, t) => {
     const on = down && !busy, s = spot(i); tilt += ((on ? 1 : 0) - tilt) * Math.min(1, dt * 8);
-    pose({ lean: tilt * .35, h: [tilt > .15 ? [-5, 74, 30] : [-6, 60, 24], [4, 82 + tilt * 13, 25 + tilt * 4]] });
+    pose({ lean: tilt * .1, look: tilt * .2, h: [[-8 - tilt * 4, 60 + tilt * 2, 24 + tilt * 4], [4, 82 + tilt * 6, 25 + tilt * 6]] });
     if (tilt > .82 && on) {
       const a = ket.userData.tip.getWorldPosition(V3()), e = V3(s.w.x * (W / 2 + .02), .76, s.z), m = V3(lerp(a.x, e.x, .75), a.y + .02, s.z); stream.geometry.dispose(); stream.geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, e), 12, .03 + Math.sin(t * 40) * .003, 8); stream.visible = true;
       if (Math.random() < dt * 34) spray(MILK, e, V3(s.w.x * Math.random() * 1.3, 1 + Math.random() * 1.4, (Math.random() - .5) * 2.2), .012 + Math.random() * .02, .7);
@@ -184,7 +184,7 @@ function tick(t) {
   if (seq.length) { const s = seq[0]; if (!s.t && s.on) s.on(); s.t += dt; if (seq[0] === s && s.t >= s.d) seq.shift(); }
   if (act) act(dt, t); if (!running) return; moveMan(dt, t);
   if (S.step === 2 && env.parent === man) { const h = man.userData.hands; env.position.copy(h[0].position).lerp(h[1].position, .5); env.position.z += 5; env.position.y += 5; env.rotation.set(-.12, 0, 0); }
-  if (ket.visible) { const T = clamp((me.now.h[1][1] - 82) / 13); ket.position.copy(man.userData.hands[1].position); ket.rotation.set(T * .72, 0, 0); }
+  if (ket.visible) { const T = clamp((me.now.h[1][1] - 82) / 6); ket.position.copy(man.userData.hands[1].position); ket.rotation.set(T * .52, 0, 0); ket.userData.K.position.set(0, -23 + T * 5.4, T * 9.6); }
   if (fish.visible) { const m = car.userData.mirror; if (S.fish) { swing = Math.max(0, swing - dt * .5); fish.position.set(m.x, m.y - .02, m.z + .02); fish.rotation.set(0, .25, Math.sin(t * 7) * swing * .5); } else { man.userData.hands[1].getWorldPosition(fish.position); fish.rotation.set(0, .3, Math.sin(t * 3) * .06); } }
   for (const o of bits) if (o.life > 0) { o.life -= dt; o.v.y -= 9.8 * dt; o.position.addScaledVector(o.v, dt); if (o.position.y < .02) { o.position.y = .02; o.v.set(0, 0, 0); } if (o.life <= 0) o.visible = false; }
   const c = t % 3.7; car.userData.mood(mood, mood === 'norm' && c < .13 ? 1 : 0); if (mood === 'scare') car.position.x = Math.sin(t * 60) * .012; else car.position.x = 0;
