@@ -80,6 +80,14 @@ function milk(i, on) { const w = car.userData.wheels[ORDER[i]], g = S.pour[i]; w
 /* 화면 조작 */
 const btn = (t, f, id = 'next') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'go'; b.id = id; b.textContent = t; b.onclick = f; panel.append(b); return b; };
 const say = (h, p) => { panel.innerHTML = `<h2 id="pt">${h}</h2><p id="pp">${p}</p>`; }, next = () => go(S.step + 1);
+/* 안내 문구가 한 줄이든 두 줄이든 하단 영역 높이가 같도록, 가장 긴 문구 기준으로 자리를 미리 잡아 둠 */
+const LONG = { h: ['돼지 입에 봉투를 물려 주세요', '두 번 반, 절을 다 올렸습니다', '북어가 두 눈 뜨고 지킵니다', '차 손에 북어를 걸어 주세요'], p: ['이마가 땅에 닿을 때까지 꾹 누르세요. 오래 숙일수록 정성이 올라갑니다.', '명주실 감은 북어를 사이드미러에 걸면 차가 직접 들고 있습니다.', '게이지가 가득 찰 때까지 누르고 계세요. 손을 떼면 멈춥니다.', '막걸리는 바퀴만 마셨습니다. 운전자는 절대 안 됩니다.', '아직 이마가 안 닿았어요. 끝까지 꾹 눌러 주세요.'] };
+const fitPanel = () => {
+  const c = getComputedStyle(panel), w = panel.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); if (w <= 0) return;
+  const top = (tag, list) => { const e = document.createElement(tag); e.setAttribute('aria-hidden', 'true'); e.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;min-height:0;width:${w}px`; panel.append(e); let m = 0; for (const s of list) { e.textContent = s; m = Math.max(m, e.getBoundingClientRect().height); } e.remove(); return Math.ceil(m) + 'px'; };
+  const h = top('h2', LONG.h), p = top('p', LONG.p); panel.style.setProperty('--hh', h); panel.style.setProperty('--ph', p);
+};
+fitPanel(); addEventListener('resize', fitPanel); if (document.fonts) { document.fonts.ready.then(fitPanel); document.fonts.addEventListener?.('loadingdone', fitPanel); }
 function hold(b, dn, up) {
   for (const e of [b, gl]) { e.onpointerdown = v => { v.preventDefault(); b.focus({ preventScroll: true }); try { e.setPointerCapture(v.pointerId) } catch (_) { } dn(); }; e.onpointerup = e.onpointercancel = e.onlostpointercapture = up; e.oncontextmenu = v => v.preventDefault(); }
   b.onkeydown = v => { if (v.key === ' ' || v.key === 'Enter') { v.preventDefault(); if (!v.repeat) dn(); } }; b.onkeyup = up; b.onblur = up;
